@@ -1872,6 +1872,7 @@ export class GameStateStore {
     this.sullivanVeiledUnlocked = true;
     this.quest.sullivanJoined = true;
     this.seenStoryBeats.delete('sullivan_starlight_awakened');
+    this.seenStoryBeats.add('stronghold_armory_hearthguard_geared');
 
     const clearedNormalSpawns = [
       'cloister2_desc_1',
@@ -1902,6 +1903,10 @@ export class GameStateStore {
     this.seenStoryBeats.delete('cloister2_gray_defeated');
     this.seenStoryBeats.delete('cloister2_nick_defeated');
     this.seenStoryBeats.delete('cloister2_central_opened');
+    this.seenStoryBeats.add('cloister2_oath_lantern_1_lit');
+    this.seenStoryBeats.add('cloister2_oath_lantern_2_lit');
+    this.seenStoryBeats.add('cloister2_oath_lantern_3_lit');
+    this.seenStoryBeats.add('cloister2_oath_lanterns_complete');
 
     this.emitHudUpdate();
   }

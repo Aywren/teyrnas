@@ -286,8 +286,8 @@ const GROUP_LOADERS: Record<AssetGroupId, (scene: Phaser.Scene) => void> = {
   if (!scene.textures.exists('younger_gray_idle')) { scene.load.spritesheet('younger_gray_idle', 'assets/sprites/enemy_younger_gray_idle_8x4.png', { frameWidth: 640, frameHeight: 1024 }); }
   if (!scene.textures.exists('younger_gray_attack')) { scene.load.spritesheet('younger_gray_attack', 'assets/sprites/enemy_younger_gray_attack_8x4.png', { frameWidth: 1024, frameHeight: 768 }); }
   if (!scene.textures.exists('enemy_younger_nick')) { scene.load.image('enemy_younger_nick', 'assets/sprites/enemy_younger_nick.png'); }
-  if (!scene.textures.exists('younger_nick_idle')) { scene.load.spritesheet('younger_nick_idle', 'assets/sprites/enemy_younger_nick_idle_8x4.png', { frameWidth: 512, frameHeight: 1024 }); }
-  if (!scene.textures.exists('younger_nick_attack')) { scene.load.spritesheet('younger_nick_attack', 'assets/sprites/enemy_younger_nick_attack_8x4.png', { frameWidth: 640, frameHeight: 1024 }); }
+  if (!scene.textures.exists('younger_nick_idle')) { scene.load.spritesheet('younger_nick_idle', 'assets/sprites/enemy_younger_nick_idle_8x4.png', { frameWidth: 256, frameHeight: 512 }); }
+  if (!scene.textures.exists('younger_nick_attack')) { scene.load.spritesheet('younger_nick_attack', 'assets/sprites/enemy_younger_nick_attack_8x4.png', { frameWidth: 320, frameHeight: 512 }); }
   if (!scene.textures.exists('stronghold_grand_hallway')) { scene.load.image('stronghold_grand_hallway', 'assets/backgrounds/stronghold_grand_hallway.png'); }
   if (!scene.textures.exists('stronghold_armory')) { scene.load.image('stronghold_armory', 'assets/backgrounds/stronghold_armory.png'); }
   if (!scene.textures.exists('cloister2_west_bastion')) { scene.load.image('cloister2_west_bastion', 'assets/backgrounds/cloister2_west_bastion.png'); }

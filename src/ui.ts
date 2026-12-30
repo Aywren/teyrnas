@@ -4921,15 +4921,19 @@ export class UIController {
     if (this.battleWindUpWarning) {
       const wu = snap.bossWindUp;
       const showWindUp = Boolean(wu && wu.active && snap.turn !== 'victory' && snap.turn !== 'defeat');
+      const chatterVisible = Boolean(
+        snap.bossChatter && snap.bossChatter.active && snap.turn !== 'victory' && snap.turn !== 'defeat'
+      );
       if (!showWindUp || !wu) {
         this.battleWindUpWarning.classList.add('hidden');
-        this.battleWindUpWarning.classList.remove('desperation');
+        this.battleWindUpWarning.classList.remove('desperation', 'stacked-below-chatter');
         if (!wu || !wu.active) {
           this.lastWindUpSeq = -1;
         }
       } else {
         this.battleWindUpWarning.classList.remove('hidden');
         this.battleWindUpWarning.classList.toggle('desperation', Boolean(wu.desperation));
+        this.battleWindUpWarning.classList.toggle('stacked-below-chatter', chatterVisible);
         if (wu.seq !== this.lastWindUpSeq) {
           this.lastWindUpSeq = wu.seq;
           // Retrigger entrance animation cleanly on a fresh wind-up
@@ -4999,7 +5003,7 @@ export class UIController {
         }
       } else {
         this.battleBossChatter.classList.remove('hidden');
-        this.battleBossChatter.classList.toggle('stacked', windUpVisible || regenVisible);
+        this.battleBossChatter.classList.remove('stacked');
         if (bc.seq !== this.lastBossChatterSeq) {
           this.lastBossChatterSeq = bc.seq;
           this.battleBossChatter.style.animation = 'none';
@@ -5027,15 +5031,19 @@ export class UIController {
       const windUpVisible = Boolean(
         snap.bossWindUp && snap.bossWindUp.active && snap.turn !== 'victory' && snap.turn !== 'defeat'
       );
+      const chatterVisible = Boolean(
+        snap.bossChatter && snap.bossChatter.active && snap.turn !== 'victory' && snap.turn !== 'defeat'
+      );
       if (!showRegen || !wr) {
         this.battleWispRegenBanner.classList.add('hidden');
-        this.battleWispRegenBanner.classList.remove('stacked');
+        this.battleWispRegenBanner.classList.remove('stacked', 'stacked-below-chatter');
         if (!wr || !wr.active) {
           this.lastWispRegenSeq = -1;
         }
       } else {
         this.battleWispRegenBanner.classList.remove('hidden');
         this.battleWispRegenBanner.classList.toggle('stacked', windUpVisible);
+        this.battleWispRegenBanner.classList.toggle('stacked-below-chatter', chatterVisible);
         if (wr.seq !== this.lastWispRegenSeq) {
           this.lastWispRegenSeq = wr.seq;
           this.battleWispRegenBanner.style.animation = 'none';

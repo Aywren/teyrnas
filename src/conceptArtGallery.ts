@@ -144,6 +144,10 @@ const defeatedAllFirstVigil = (p: GalleryProgressSnapshot): boolean =>
   defeatedFirstVigilBoss(p, 'cloister2_gray_defeated', 'cloister2_boss_younger_gray') &&
   defeatedFirstVigilBoss(p, 'cloister2_nick_defeated', 'cloister2_boss_younger_nick');
 
+const defeatedPart2FirstVigil = (p: GalleryProgressSnapshot): boolean =>
+  defeatedFirstVigilBoss(p, 'cloister2_gray_defeated', 'cloister2_boss_younger_gray') &&
+  defeatedFirstVigilBoss(p, 'cloister2_nick_defeated', 'cloister2_boss_younger_nick');
+
 const completedAllMainQuests = (p: GalleryProgressSnapshot): boolean =>
   seen(p, 'pemberton_hearthguard_gifting_complete');
 
@@ -622,6 +626,18 @@ export const GALLERY_ARTWORKS: readonly GalleryArtwork[] = [
     lockedLabel: 'Sealed Concept Art',
     lockedHint: 'Progress further into the story to unlock.',
     isUnlocked: defeatedAllFirstVigil,
+  },
+  {
+    id: 'concept_young_nick_gray_battle',
+    category: 'concept',
+    title: 'Starlight & Amber — First Vigil Spar',
+    subtitle: 'Concept Art • Graham Greaves & Niklas Fenn',
+    caption:
+      'Back-to-back in their First Vigil prime: young Graham Greaves weaving radiant starlight while unscarred Niklas Fenn spins his amber war scythe—two mismatched partners who turned every impossible fight into an art.',
+    image: 'assets/concept-art/cutscene_young_nick_gray_battle.jpg',
+    lockedLabel: 'Sealed Concept Art',
+    lockedHint: 'Defeat Graham Greaves and Niklas Fenn in the Sunken Cloister to unlock.',
+    isUnlocked: defeatedPart2FirstVigil,
   },
   {
     id: 'concept_starlight_sullivan',
@@ -2539,6 +2555,24 @@ export const GUESTBOOK_ENTRIES: readonly GuestbookEntry[] = [
     signature: 'Nick (Back When My Knees Didn’t Creak)',
     note: 'Ha! Would you look at that hair—not a gray streak in sight, and not a scratch on my face! Best crew a wanderer could ever ask for. Keep walking the road for us, kids.',
     artworkId: 'concept_first_vigil_youth',
+  },
+  {
+    id: 'gb_young_nick_gray_battle_gray',
+    author: 'Graham Greaves',
+    role: 'Weaver of the First Vigil',
+    portrait: 'assets/portraits/portrait_younger_gray.jpg',
+    signature: 'Graham Greaves',
+    note: 'Nick insisted on charging straight through the front gate while I was still calculating the ward harmonics—yet somehow, standing back-to-back with his amber scythe at my flank, not a single foe broke through.',
+    artworkId: 'concept_young_nick_gray_battle',
+  },
+  {
+    id: 'gb_young_nick_gray_battle_nick',
+    author: 'Niklas Fenn',
+    role: 'Scythe of the First Vigil',
+    portrait: 'assets/portraits/portrait_younger_nick.jpg',
+    signature: 'Niklas Fenn',
+    note: 'You always did overthink the opening move, Gray! I kept the front line clear, you dropped starlight right on cue—best partner a reckless scythe-bearer could ever ask for.',
+    artworkId: 'concept_young_nick_gray_battle',
   },
 
   // Post-Game Bonus: Artist Notes by Aywren (Unlocks after completing all main quests)

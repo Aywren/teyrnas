@@ -641,6 +641,7 @@ export class BattleScene extends Phaser.Scene {
   private grayThreadStacks = 0;
   private grayRoundHits = 0;
   private firstVigilHalfHpChattered = false;
+  private vigilVictoryChatterDone = false;
   private lastHeroActionKind: 'basic' | 'skill' | 'chain' | 'surge' = 'basic';
   private wispResonanceVolleyUsedThisRound = false;
   private bossPhaseTriggered = false;
@@ -935,6 +936,10 @@ export class BattleScene extends Phaser.Scene {
       this.enemyKind === 'mist_sovereign' ||
       this.enemyKind === 'the_unremembered' ||
       this.enemyKind === 'starwell_abomination' ||
+      this.enemyKind === 'ser_hadrian' ||
+      this.enemyKind === 'sister_linnet' ||
+      this.enemyKind === 'younger_gray' ||
+      this.enemyKind === 'younger_nick' ||
       this.spawnId === 'northern_road_ambush' ||
       this.spawnId === 'llew_ambush' ||
       this.spawnId === 'reaver_boss' ||
@@ -1086,6 +1091,7 @@ export class BattleScene extends Phaser.Scene {
     this.grayThreadStacks = 0;
     this.grayRoundHits = 0;
     this.firstVigilHalfHpChattered = false;
+    this.vigilVictoryChatterDone = false;
     this.lastHeroActionKind = 'basic';
     this.wispResonanceVolleyUsedThisRound = false;
     this.enemyTemplate = ENEMY_TEMPLATES[this.enemyKind];
@@ -3235,7 +3241,7 @@ export class BattleScene extends Phaser.Scene {
     }
     if (this.enemyKind === 'younger_gray') return charScale * 1.02;
     if (this.enemyKind === 'transformed_gray') return charScale * 1.15;
-    if (this.enemyKind === 'younger_nick') return charScale * 1.04;
+    if (this.enemyKind === 'younger_nick') return charScale * 2.08;
     if (this.enemyKind === 'pemberton' || this.enemyKind === 'llew_trio') return this.anims.exists('pemberton-battle-idle') ? charScale * 0.72 : charScale * 0.69;
     if (this.enemyKind === 'orion') return charScale * 0.71;
     if (this.enemyKind === 'hawke') return this.anims.exists('hawke-idle') ? charScale * 0.61 : charScale * 0.67;
@@ -4078,6 +4084,7 @@ export class BattleScene extends Phaser.Scene {
           }
           if (this.nickActiveArcana === 'hermit') {
             this.nickHermitExposed = true;
+            this.clearWispRegenBanner();
             this.enemyIntent = '✦ IX. THE HERMIT SNUFFED! Niklas is Exposed (+20% DMG taken)!';
           }
           if (this.nickCandelabraActive || this.nickActiveArcana === 'hermit') {
@@ -4100,6 +4107,12 @@ export class BattleScene extends Phaser.Scene {
             this.damageLogText += ` ✦ Amber Spark restores +${sparkAmt} WP/SP to the party!`;
           }
         }
+        if (this.enemyKind === 'sister_linnet' && bossStillAlive) {
+          const livingLinnetWisps = this.enemies.filter((u) => u.isMemoryWisp && u.alive && u.hp > 0).length;
+          if (livingLinnetWisps < 2) {
+            this.clearWispRegenBanner();
+          }
+        }
       } else if (unit.index === 0) {
         // Boss defeated! Stop all Memory Wisp regeneration & clear any boss wind-up
         this.bossHeavyCharged = false;
@@ -4112,11 +4125,19 @@ export class BattleScene extends Phaser.Scene {
         }
         const wispsLeft = this.enemies.filter((u) => u.isMemoryWisp && u.alive && u.hp > 0).length;
         if (wispsLeft > 0) {
+          this.vigilVictoryChatterDone = true;
+          this.showFirstVigilBossChatter(
+            this.enemyKind as 'ser_hadrian' | 'sister_linnet' | 'younger_nick' | 'younger_gray',
+            this.getFirstVigilCongratLine(),
+            5200
+          );
           this.showWispRegenBanner(
             '✦ FIRST VIGIL ECHO BROKEN! ✦',
             `${this.enemyTemplate.name} has fallen — Memory Wisps can no longer regenerate!`,
             `Finish off the remaining ${wispsLeft} Memory ${wispsLeft === 1 ? 'Wisp' : 'Wisps'} to claim victory.`
           );
+        } else {
+          this.clearWispRegenBanner();
         }
       }
     }
@@ -4300,9 +4321,28 @@ export class BattleScene extends Phaser.Scene {
       this.spawnPopup(this.sullivanHome.x, this.sullivanHome.y - 140, `WHEEL REVERSED! +${wpGain} WP/SP`, '#ffe08a');
     }
     this.enemyIntent = '✦ X. WHEEL REVERSED! Fortune favors the party (+8 WP/SP & +15% Resolve)!';
-    this.showFirstVigilBossChatter('younger_nick', 'Hah! You actually flipped the Wheel on me—clever hands beat stacked odds!', 5400);
+    this.clearWispRegenBanner();
+    const wheelCounterLines = [
+      'Hah! You actually flipped the Wheel on me—clever hands beat stacked odds!',
+      'Whoa—caught my own Wheel spinning backward! Alright, alright, you\'ve earned that luck!',
+      'Look at you turning the tables! Remind me never to play dice against House Llew!',
+    ];
+    this.showFirstVigilBossChatter('younger_nick', Phaser.Utils.Array.GetRandom(wheelCounterLines), 5400);
     this.syncPartyVisuals();
     this.emitSnapshot();
+  }
+
+  private getFirstVigilCongratLine(): string {
+    if (this.enemyKind === 'ser_hadrian') {
+      return 'Well fought, all of you! Your shields held fast and your hearts never wavered—the Central Chamber is worthy of your steel.';
+    }
+    if (this.enemyKind === 'sister_linnet') {
+      return 'Your light shines brighter than any shadow in these halls... Walk gently forward, brave souls, and carry our lantern home.';
+    }
+    if (this.enemyKind === 'younger_gray') {
+      return 'Your discipline held true against the Loom. I yield the Northern Starlight Seal—see that you bear it better than I did.';
+    }
+    return 'Hah! Alright, alright—you beat me fair and square! Take the Amber Seal with a grin, and give old Gray upstairs a hard time for me!';
   }
 
   private showFirstVigilBossChatter(
@@ -4340,6 +4380,19 @@ export class BattleScene extends Phaser.Scene {
     this.emitSnapshot();
   }
 
+  private clearWispRegenBanner(): void {
+    if (this.wispRegenHideTimer) {
+      this.wispRegenHideTimer.remove(false);
+      this.wispRegenHideTimer = null;
+    }
+    if (this.wispRegenBanner) {
+      this.wispRegenBanner = null;
+      if (!this.exitingBattle && this.scene.isActive()) {
+        this.emitSnapshot();
+      }
+    }
+  }
+
   private showWispRegenBanner(header: string, title: string, subtitle: string, durationMs = 4600): void {
     this.wispRegenSeq += 1;
     this.wispRegenBanner = {
@@ -4353,15 +4406,17 @@ export class BattleScene extends Phaser.Scene {
       this.wispRegenHideTimer.remove(false);
       this.wispRegenHideTimer = null;
     }
-    this.wispRegenHideTimer = this.time.delayedCall(durationMs, () => {
-      this.wispRegenHideTimer = null;
-      if (this.wispRegenBanner) {
-        this.wispRegenBanner = null;
-        if (!this.exitingBattle && this.scene.isActive()) {
-          this.emitSnapshot();
+    if (durationMs > 0) {
+      this.wispRegenHideTimer = this.time.delayedCall(durationMs, () => {
+        this.wispRegenHideTimer = null;
+        if (this.wispRegenBanner) {
+          this.wispRegenBanner = null;
+          if (!this.exitingBattle && this.scene.isActive()) {
+            this.emitSnapshot();
+          }
         }
-      }
-    });
+      });
+    }
     this.emitSnapshot();
   }
 
@@ -8222,11 +8277,25 @@ export class BattleScene extends Phaser.Scene {
           : cmd.startsWith('chain_') || cmd === 'brotherhood_execute'
             ? 'chain'
             : 'skill';
+    const isWheelCounterAction =
+      cmd === 'defend' ||
+      cmd === 'ward' ||
+      cmd === 'calm' ||
+      cmd === 'heal' ||
+      cmd === 'item' ||
+      cmd === 'revive_tonic' ||
+      cmd.startsWith('use_') ||
+      cmd === 'echo_veil' ||
+      cmd === 'echo_share' ||
+      cmd === 'vigor_share' ||
+      cmd === 'llew_pem_morale' ||
+      cmd === 'llew_pem_banner' ||
+      cmd === 'lady_llew_poise';
     if (
       this.enemyKind === 'younger_nick' &&
       this.nickActiveArcana === 'wheel' &&
       !this.nickWheelReversed &&
-      (cmd === 'defend' || cmd === 'ward' || cmd === 'calm' || cmd === 'heal' || cmd === 'item')
+      isWheelCounterAction
     ) {
       this.reverseNickWheelOfFortune();
     }
@@ -9882,6 +9951,7 @@ export class BattleScene extends Phaser.Scene {
             }
           } else {
             this.hadrianShieldStance = false;
+            this.clearWispRegenBanner();
             effectiveDmg = Math.round(effectiveDmg * 1.25);
             this.spawnPopup(unit.home.x, unit.home.y - 172, 'STANCE BROKEN! +25%', '#9ef0b8');
             this.enemyIntent = '✦ Stance Broken! Hadrian is wide open!';
@@ -9908,10 +9978,16 @@ export class BattleScene extends Phaser.Scene {
             } else if (this.lastHeroActionKind !== 'basic') {
               this.nickIllusionActive = false;
               this.nickActiveArcana = 'none';
+              this.clearWispRegenBanner();
               effectiveDmg = Math.round(effectiveDmg * 1.15);
               this.spawnPopup(unit.home.x, unit.home.y - 168, 'STAR SHATTERED! +15%', '#ffd993');
               this.enemyIntent = '✦ XVII. THE STAR SHATTERED! Niklas is open!';
-              this.showFirstVigilBossChatter('younger_nick', 'Oh, nice read! Even a rigged Star winks out when you call its bluff!', 5200);
+              const starCounterLines = [
+                'Oh, nice read! Even a rigged Star winks out when you call its bluff!',
+                'Clean strike! Saw right through the mirage—Gray taught you well, huh?',
+                'Hah! Busted my Starlight decoy in one clean swing—not bad at all!',
+              ];
+              this.showFirstVigilBossChatter('younger_nick', Phaser.Utils.Array.GetRandom(starCounterLines), 5200);
             }
           }
         } else if (this.enemyKind === 'younger_gray') {
@@ -9922,6 +9998,16 @@ export class BattleScene extends Phaser.Scene {
           ) {
             this.grayThreadStacks = Math.max(0, this.grayThreadStacks - 1);
             this.grayRoundHits = 0;
+            if (this.grayThreadStacks === 0) {
+              this.clearWispRegenBanner();
+            } else {
+              this.showWispRegenBanner(
+                `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3)`,
+                `Graham Greaves gains +${this.grayThreadStacks * 12}% ATK!`,
+                'Counter: Land 2+ hits in a round or use Chain/Surge to snap a thread (+70 DMG)!',
+                0
+              );
+            }
             effectiveDmg += 70;
             this.spawnPopup(unit.home.x, unit.home.y - 172, `THREAD SNAPPED! +70 (${this.grayThreadStacks}/3)`, '#9db4ff');
             this.enemyIntent = `🧵 GOLDEN LOOM (Threads: ${this.grayThreadStacks}/3) — Land 2+ hits or Chain/Surge to snap!`;
@@ -18988,12 +19074,16 @@ export class BattleScene extends Phaser.Scene {
             reformedNames.length === 1
               ? `${reformedNames[0]} has regenerated from ${this.enemyTemplate.name}'s echo!`
               : `${reformedNames.join(' & ')} have regenerated from ${this.enemyTemplate.name}'s echo!`;
+          const wispHint =
+            this.enemyKind === 'sister_linnet'
+              ? 'Silence 2+ Memory Wisps to break Silver Choir Ward (-55% DMG & heals) and stop 3-wisp Resonance Volley!'
+              : this.enemyKind === 'younger_nick'
+                ? 'Snuff a Memory Wisp to break 3-wisp Resonance Volley, counter Wheel/Hermit Arcana, and restore +10 WP/SP!'
+                : `Defeat at least 1 Memory Wisp to break 3-wisp Resonance Volley — defeat ${this.enemyTemplate.name} to stop regeneration!`;
           this.showWispRegenBanner(
             '✦ MEMORY WISP REGENERATED! ✦',
             title,
-            this.enemyKind === 'sister_linnet'
-              ? 'Silence 2+ Memory Wisps to break Sister Linnet\'s Silver Choir Ward (-55% DMG & heal)!'
-              : `Defeat ${this.enemyTemplate.name} to break the echo and stop Memory Wisps from regenerating.`
+            wispHint
           );
           this.logText = `✦ ${title}`;
         }
@@ -21277,8 +21367,15 @@ export class BattleScene extends Phaser.Scene {
           this.hadrianShieldStance = true;
           this.enemyIntent = '🛡 BLESSED STEEL STANCE (-30% DMG, Ripostes basic hits) — Break w/ Skills or Surge!';
           this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 154, '🛡 BLESSED STEEL STANCE!', '#ffe08a');
+          this.showWispRegenBanner(
+            '🛡 BLESSED STEEL STANCE',
+            'Ser Hadrian takes -30% from Basic hits & Ripostes!',
+            'Counter: Use any Skill, AoE, or Surge instead of a Basic Attack to break his stance (+25% DMG)!',
+            0
+          );
         } else {
           this.hadrianShieldStance = false;
+          this.clearWispRegenBanner();
           this.enemyIntent = 'Ser Hadrian presses the assault!';
         }
       } else if (this.enemyKind === 'sister_linnet') {
@@ -21298,11 +21395,18 @@ export class BattleScene extends Phaser.Scene {
             '#d8a8ff'
           );
           this.enemyIntent = `🔔 SILVER CHOIR WARD (-55% Boss DMG & +${80 * livingWisps} heal)! Silence ${livingWisps - 1}+ Wisps!`;
+          this.showWispRegenBanner(
+            '🔔 SILVER CHOIR WARD ACTIVE',
+            `Sister Linnet takes -55% DMG & heals while ${livingWisps} Wisps sing!`,
+            `Counter: Defeat ${livingWisps - 1}+ Memory Wisps to silence the choir (+20% DMG to Linnet)!`,
+            0
+          );
           if (this.enemyTurnCount <= 2) {
             this.showFirstVigilBossChatter('sister_linnet', 'Hear the Silver Bell—while the choir sings, my ward holds and mends!', 5800);
           }
         } else {
           this.linnetExposedTurns = 1;
+          this.clearWispRegenBanner();
           this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 154, 'CHOIR SILENCED! (+20% DMG)', '#9ef0b8');
           this.enemyIntent = '✦ CHOIR SILENCED! Sister Linnet takes +20% DMG — Strike now!';
         }
@@ -21313,47 +21417,64 @@ export class BattleScene extends Phaser.Scene {
           this.nickCandelabraActive = true;
         }
         const cycleIdx = (this.enemyTurnCount - 1) % 3;
+        const cycleRound = Math.floor((this.enemyTurnCount - 1) / 3);
         if (cycleIdx === 0) {
           this.nickActiveArcana = 'star';
           this.nickIllusionActive = true;
           this.spawnNickTarotCardVfx('🃏 XVII. THE STAR', 0xffd27a);
           this.enemyIntent = '🃏 XVII. THE STAR: Basic hits graze (-55%) — Counter: Use a Skill, AoE, or Chain!';
-          this.showFirstVigilBossChatter('younger_nick', 'XVII. The Star! Care to wager which shadow is really me?', 5400);
+          const starLines = [
+            'XVII. The Star! Care to wager which shadow is really me?',
+            'Starlight mirrors, three ways to swing—let\'s see if you\'ve got a sharp eye!',
+            'Try swinging blind if you dare! A proper trickster never stands where you\'re aiming!',
+            'XVII. The Star! Don\'t waste your breath on a mirage—bring out the real steel!',
+          ];
+          this.showFirstVigilBossChatter('younger_nick', starLines[cycleRound % starLines.length], 5400);
           this.showWispRegenBanner(
             '🃏 FATESPUN DRAW: XVII. THE STAR',
             'Amber Mirage cloaks Niklas Fenn!',
             'Counter: Basic attacks graze (-55%). Use any Skill, AoE, or Chain to shatter it (+15% DMG)!',
-            7000
+            0
           );
         } else if (cycleIdx === 1) {
           this.nickActiveArcana = 'wheel';
           this.nickIllusionActive = false;
           this.spawnNickTarotCardVfx('🃏 X. WHEEL OF FORTUNE', 0xffb347);
           this.enemyIntent = '🃏 X. WHEEL OF FORTUNE: Siphons WP/SP — Counter: Guard, Heal/Ward, or break a Wisp to reverse it!';
-          this.showFirstVigilBossChatter('younger_nick', 'X. Wheel of Fortune! Spin it wrong and your luck runs dry—spin it right and I\'ll tip my hat!', 5600);
+          const wheelLines = [
+            'X. Wheel of Fortune! Spin it wrong and your luck runs dry—spin it right and I\'ll tip my hat!',
+            'Round and round the Wheel goes! Let\'s see who walks away with the winnings!',
+            'Careful now—fortune\'s a fickle lantern! Guard your footing or lose your spark!',
+            'X. Wheel of Fortune! Stack the odds if you can—I\'m not making it easy on you!',
+          ];
+          this.showFirstVigilBossChatter('younger_nick', wheelLines[cycleRound % wheelLines.length], 5600);
           this.showWispRegenBanner(
             '🃏 FATESPUN DRAW: X. WHEEL OF FORTUNE',
             'Niklas turns the Wheel against the party!',
             'Counter: Defend, Heal/Ward, or shatter a Memory Wisp to reverse it (+8 WP/SP & +15% Resolve)!',
-            7000
+            0
           );
         } else {
           this.nickActiveArcana = 'hermit';
           this.nickIllusionActive = false;
           this.spawnNickTarotCardVfx('🃏 IX. THE HERMIT', 0xffc86b);
           this.enemyIntent = '🃏 IX. THE HERMIT: Waning Wick — Counter: Break a Wisp (+10 WP/SP & expose Nick +20% DMG)!';
+          const hermitLines = [
+            'IX. The Hermit lights the wicks—let\'s see if you dare snuff one out!',
+            'IX. The Hermit! Snuff a candle if you want to steal a little fortune back!',
+            'Three amber flames, burning bright—leave \'em lit and you\'ll feel the heat!',
+            'Go on, reach for the lantern! Let\'s see if you can snuff a wisp before I swing!',
+          ];
           this.showFirstVigilBossChatter(
             'younger_nick',
-            this.nickCandelabraActive
-              ? 'IX. The Hermit! Snuff a candle if you want to steal a little fortune back!'
-              : 'IX. The Hermit lights the wicks—let\'s see if you dare snuff one out!',
+            hermitLines[(cycleRound + (this.nickCandelabraActive ? 1 : 0)) % hermitLines.length],
             5600
           );
           this.showWispRegenBanner(
             '🃏 FATESPUN DRAW: IX. THE HERMIT',
             'Amber Candelabras ignite around the Wisps!',
             'Counter: Break any Memory Wisp to snuff the wick (+10 WP/SP & expose Niklas to +20% DMG)!',
-            7000
+            0
           );
         }
       } else if (this.enemyKind === 'younger_gray') {
@@ -21361,6 +21482,12 @@ export class BattleScene extends Phaser.Scene {
         this.grayThreadStacks = Math.min(3, this.grayThreadStacks + 1);
         this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 154, `🧵 GOLDEN THREAD (${this.grayThreadStacks}/3)`, '#9db4ff');
         this.enemyIntent = `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3, +${this.grayThreadStacks * 12}% ATK) — Land 2+ hits or Chain/Surge to snap!`;
+        this.showWispRegenBanner(
+          `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3)`,
+          `Graham Greaves gains +${this.grayThreadStacks * 12}% ATK!`,
+          'Counter: Land 2+ hits in a round or use Chain/Surge to snap a thread (+70 DMG)!',
+          0
+        );
         if (this.grayThreadStacks === 3) {
           this.showFirstVigilBossChatter('younger_gray', 'Three threads aligned—unless you snap the warp, Starlight Convergence falls!', 5800);
         }
@@ -23600,6 +23727,25 @@ export class BattleScene extends Phaser.Scene {
       return;
     }
     if (this.victoryHandled || this.turn === 'victory' || this.exitingBattle) return;
+    if (this.isFirstVigilBossBattle() && !this.vigilVictoryChatterDone) {
+      this.vigilVictoryChatterDone = true;
+      this.turn = 'busy';
+      this.cancelIdleLogPrompt();
+      this.actingEnemyIndex = null;
+      this.clearWispRegenBanner();
+      this.bossWindUp = null;
+      this.showFirstVigilBossChatter(
+        this.enemyKind as 'ser_hadrian' | 'sister_linnet' | 'younger_nick' | 'younger_gray',
+        this.getFirstVigilCongratLine(),
+        4200
+      );
+      this.time.delayedCall(4300, () => {
+        if (!this.exitingBattle && this.scene.isActive() && !this.victoryHandled) {
+          this.handleVictory();
+        }
+      });
+      return;
+    }
     this.victoryHandled = true;
     this.turn = 'victory';
     this.cancelIdleLogPrompt();

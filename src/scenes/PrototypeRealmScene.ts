@@ -5222,32 +5222,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         glowTint: 0x9eb8ff,
       },
     ],
-    pois: [
-      {
-        id: 'starwell_entry_inlay',
-        x: 510,
-        y: 365,
-        radius: 82,
-        label: 'Inspect Faded Silver Threshold Inlay',
-        glowTint: 0xc2d4ff,
-        speakerLlew: 'Pemberton • The Sunken Starwell',
-        portraitLlew: 'pemberton',
-        bodyLlew:
-          'Concentric silver rings and tarnished zodiac lines spiral across the obsidian floor, untouched by footsteps for decades.\n\n' +
-          'Pemberton draws both silver rapiers, his voice low and sharp: "So this is the Sunken Starwell—the old site of the Gifting Ritual. Look how cold and abandoned it is... and yet the air still hums with residual power."\n\n' +
-          'Hawke glances down the flanking archways: "Three wings branching off this vestibule. Whatever artifact we\'re looking for will be buried in the deepest chamber—stay sharp, brothers."',
-        speakerBrent: 'Brent & Path • The Sunken Starwell',
-        portraitBrent: 'brent',
-        bodyBrent:
-          'Concentric silver rings and faded constellations gleam across the dark slate floor beneath a pale beam of starlight.\n\n' +
-          'Brent rests a hand on his rapier hilt, peering down the obsidian corridors: "Whoa... this place feels centuries older than any crypt up north. Notice there\'s no sea-salt down here at all—just cold stone and starlight."\n\n' +
-          'Path shivers slightly, gripping his oak staff: "Something solemn—and terribly sad—happened in these halls, Cutlass. Keep your wards close."',
-        bodyBrentWithNick:
-          'Concentric silver rings and faded constellations gleam across the dark slate floor beneath a pale beam of starlight.\n\n' +
-          'Nick halts just inside the threshold, his expression unusually grim as he gazes at the tarnished floor rings: "The Sunken Starwell... I thought Gray had sealed this observatory for good after his earliest rituals went awry. Tread carefully, lads—nothing left down here sleeps peacefully."\n\n' +
-          'Brent nods firmly beside Path: "We\'ve got your back, Nick. Let\'s see what\'s hiding in these vaults."',
-      },
-    ],
   },
 
   starwell_west_alcove: {
@@ -5315,35 +5289,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         brentOpenText: 'Brent lifts the lid of the slate-banded chest, uncovering a finely stitched Hunter mantle, coin, and fresh tonics!',
       },
     ],
-    pois: [
-      {
-        id: 'starwell_lore_gray_1',
-        x: 688,
-        y: 355,
-        radius: 82,
-        label: 'Read Etched Obsidian Ledger (Gray\'s First Notes)',
-        glowTint: 0xc8a4ff,
-        speakerLlew: 'House Llew • Gray\'s Ritual Ledger',
-        portraitLlew: 'pemberton',
-        bodyLlew:
-          'Spidery silver ink covers a slate folio bolted to the dais:\n\n' +
-          '"Trial VII — Again the Gift fractures when poured into a lesser vessel. They beg for transcendence, yet their minds buckle beneath a single drop of what I carry. If the spark cannot be passed cleanly, then I alone must choose who is worthy to bear it—and discard the rest."\n\n' +
-          'Pemberton\'s lip curls in genuine disgust: "Arrogant lunatic. Treating living men like cracked cups—and deciding *he* gets to judge who\'s worthy? Even Mother\'s worst politics never stooped this low."\n\n' +
-          'Orion grips his war axe tighter, scowling: "Makes my skin crawl. Let\'s keep moving."',
-        speakerBrent: 'Brent & Path • Etched Obsidian Ledger',
-        portraitBrent: 'path',
-        bodyBrent:
-          'Spidery silver ink covers a slate folio bolted to the dais:\n\n' +
-          '"Trial VII — Again the Gift fractures when poured into a lesser vessel. They beg for transcendence, yet their minds buckle beneath a single drop of what I carry. If the spark cannot be passed cleanly, then I alone must choose who is worthy to bear it—and discard the rest."\n\n' +
-          'Path closes the folio with a pained frown: "Calling people \'lesser vessels\' and discarding them when a ritual fails... how could anyone be that cold, Cutlass?"\n\n' +
-          'Brent shakes his head grimly: "Sounds like whoever ran this place thought he owned the whole sky."',
-        bodyBrentWithNick:
-          'Spidery silver ink covers a slate folio bolted to the dais:\n\n' +
-          '"Trial VII — Again the Gift fractures when poured into a lesser vessel. They beg for transcendence, yet their minds buckle beneath a single drop of what I carry. If the spark cannot be passed cleanly, then I alone must choose who is worthy to bear it—and discard the rest."\n\n' +
-          'Nick\'s jaw tightens as he turns away from the ledger: "I warned him a hundred times that the Gift wasn\'t his to ration out like a king\'s favor. He never listened."\n\n' +
-          'Path lowers his voice beside Brent: "He treated people like failed experiments... no wonder you walked away from him, Nick."',
-      },
-    ],
   },
 
   starwell_east_alcove: {
@@ -5405,35 +5350,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         label: 'Open Scribe\'s Strongbox',
         llewOpenText: 'Hawke lifts an Astral-Woven Duelist Baldric from the velvet tray alongside silver coin and a Greater Mending Elixir!',
         brentOpenText: 'Brent pockets a finely calibrated compass charm, coin, and fresh a Greater Mending Elixir from the strongbox!',
-      },
-    ],
-    pois: [
-      {
-        id: 'starwell_lore_gray_2',
-        x: 688,
-        y: 355,
-        radius: 82,
-        label: 'Inspect Shattered Silver Chalkboard (Gray\'s Frustration)',
-        glowTint: 0xc8a4ff,
-        speakerLlew: 'House Llew • Shattered Chalkboard',
-        portraitLlew: 'hawke',
-        bodyLlew:
-          'A slate calculation board lies split down the middle as if struck in fury. Scrawled beside the cracked equations:\n\n' +
-          '"Every flaw in the transfer traces back to mortal weakness—yet why does the Gift refuse to settle whole? I will not share eternity with half-made wretches. Only those *I* judge worthy deserve to stand above the herd."\n\n' +
-          'Hawke scoffs bitterly, kicking a stray shard of slate: "Listen to this guy. Couldn\'t make his own ritual work, so he blamed everyone else for being \'weak\' and appointed himself judge of all Teyrnas. Disgusting."\n\n' +
-          'Pemberton nods grimly: "Pride without conscience. Whoever left this place behind did the world a favor—except he left his mess down here."',
-        speakerBrent: 'Brent & Path • Shattered Chalkboard',
-        portraitBrent: 'brent',
-        bodyBrent:
-          'A slate calculation board lies split down the middle as if struck in fury. Scrawled beside the cracked equations:\n\n' +
-          '"Every flaw in the transfer traces back to mortal weakness—yet why does the Gift refuse to settle whole? I will not share eternity with half-made wretches. Only those *I* judge worthy deserve to stand above the herd."\n\n' +
-          'Brent frowns darkly: "Blaming everyone else because his own magic went sideways, and acting like he\'s above ordinary folk? I\'ve met pompous nobles, Path, but this is something far worse."\n\n' +
-          'Path shakes his head softly: "A lonely, bitter mind trying to play god."',
-        bodyBrentWithNick:
-          'A slate calculation board lies split down the middle as if struck in fury. Scrawled beside the cracked equations:\n\n' +
-          '"Every flaw in the transfer traces back to mortal weakness—yet why does the Gift refuse to settle whole? I will not share eternity with half-made wretches. Only those *I* judge worthy deserve to stand above the herd."\n\n' +
-          'Nick stares at the cracked slate in quiet sorrow: "That was always Gray\'s blind spot—he could never accept that some gifts aren\'t meant to be forced, and no one person should ever decide who is worthy."\n\n' +
-          'Brent tightens his grip on his rapier: "And he left his failures locked down here in the dark."',
       },
     ],
   },
@@ -5543,35 +5459,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
     monsters: [
       { id: 'realm_sw_cc_1', kind: 'starwell_acolyte', level: 18, x: 475, y: 445, patrolRadius: 95 },
       { id: 'realm_sw_cc_2', kind: 'starwell_sentinel', level: 18, x: 900, y: 445, patrolRadius: 95 },
-    ],
-    pois: [
-      {
-        id: 'starwell_lore_gray_3',
-        x: 901,
-        y: 375,
-        radius: 90,
-        label: 'Examine Framed Star-Chart Scroll',
-        glowTint: 0xc8a4ff,
-        speakerLlew: 'House Llew • Annotated Star-Chart',
-        portraitLlew: 'orion',
-        bodyLlew:
-          'Pinned beneath cracked glass hangs an astral map covered in crossed-out mortal names. In the margin:\n\n' +
-          '"Twenty candidates measured. Nineteen found wanting. None possessed the discipline to hold the Gift without unraveling. Why must I bear the burden of selecting the worthy when so few can endure it?"\n\n' +
-          'Orion slams his palm against his knee in anger: "Nineteen people crossed out like bad livestock! Who gave this bastard the right to measure anyone\'s worth?!"\n\n' +
-          'Hawke mutters darkly: "Nobody. That\'s the whole problem."',
-        speakerBrent: 'Brent & Path • Annotated Star-Chart',
-        portraitBrent: 'brent',
-        bodyBrent:
-          'Pinned beneath cracked glass hangs an astral map covered in crossed-out mortal names. In the margin:\n\n' +
-          '"Twenty candidates measured. Nineteen found wanting. None possessed the discipline to hold the Gift without unraveling. Why must I bear the burden of selecting the worthy when so few can endure it?"\n\n' +
-          'Brent grimaces: "Crossing out people\'s names because they couldn\'t survive his experiment... Path, this whole observatory is a monument to arrogance."\n\n' +
-          'Path nods gravely: "And if nineteen failed, I dread to think what happened to the twentieth."',
-        bodyBrentWithNick:
-          'Pinned beneath cracked glass hangs an astral map covered in crossed-out mortal names. In the margin:\n\n' +
-          '"Twenty candidates measured. Nineteen found wanting. None possessed the discipline to hold the Gift without unraveling. Why must I bear the burden of selecting the worthy when so few can endure it?"\n\n' +
-          'Nick closes his eyes briefly: "He kept searching for someone who matched his own impossible standard—and broke everyone who fell short."\n\n' +
-          'Path touches Brent\'s sleeve quietly: "We should finish what we came for and make sure whatever\'s locked ahead can\'t suffer any longer."',
-      },
     ],
   },
 
@@ -5684,24 +5571,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         'Luminous, pure spring water washes away every bruise and restores the party\'s strength and focus.\n\n' +
         '✦ All Party HP, WP, and SP fully restored!',
     },
-    pois: [
-      {
-        id: 'starwell_spring_basin',
-        x: 345,
-        y: 365,
-        radius: 80,
-        label: 'Inspect Silver Basin Inscription',
-        glowTint: 0x8ef2ff,
-        speakerLlew: 'Hawke • Basin Inscription',
-        portraitLlew: 'hawke',
-        bodyLlew:
-          'An older hand—far steadier than Gray\'s bitter scrawl—carved a simple blessing into the rim: "Before the stars are weighed, let the traveler rest whole." Hawke nods: "At least whoever built this spring originally had some sense."',
-        speakerBrent: 'Path • Basin Inscription',
-        portraitBrent: 'path',
-        bodyBrent:
-          'Path traces the gentle inscription along the rim: "\'Before the stars are weighed, let the traveler rest whole.\' This wellspring is clean, Cutlass—untouched by whatever darkened the rest of these chambers."',
-      },
-    ],
   },
 
   starwell_west_hub: {
@@ -5870,15 +5739,15 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         radius: 82,
         label: 'Inspect Sealed Iron Warning Plaque Before the North Arch',
         glowTint: 0xd098ff,
-        speakerLlew: 'House Llew • Warning Before the Astrolabe Chamber',
-        portraitLlew: 'pemberton',
+        speakerLlew: 'Graham Greaves • Warning Before the Astrolabe Chamber',
+        portraitLlew: 'edmund_ashworth',
         bodyLlew:
           'Bolted across the threshold stone in Gray\'s unmistakable sharp script:\n\n' +
           '"SEALED BY MY HAND. The final Gifting Trial failed beyond repair. What remains inside the Astrolabe Chamber hungers without reason—proof that this ritual must end forever. No mortal shall touch the Gift again unless I deem them worthy."\n\n' +
           'Pemberton\'s voice is icy: "So he botched his own ritual, created a monster, bolted the door, and walked away preaching about \'worthiness.\' Revolting."\n\n' +
           'Orion hefts his battleaxe: "And the artifact we need is right behind that door. Ready to end his mess, brothers?"',
-        speakerBrent: 'Brent & Path • Warning Before the Astrolabe Chamber',
-        portraitBrent: 'brent',
+        speakerBrent: 'Graham Greaves • Warning Before the Astrolabe Chamber',
+        portraitBrent: 'edmund_ashworth',
         bodyBrent:
           'Bolted across the threshold stone in sharp, hurried script:\n\n' +
           '"SEALED BY MY HAND. The final Gifting Trial failed beyond repair. What remains inside the Astrolabe Chamber hungers without reason—proof that this ritual must end forever. No mortal shall touch the Gift again unless I deem them worthy."\n\n' +
@@ -5944,9 +5813,9 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         spawnY: 455,
         facing: 'right',
         glowTint: 0xffe094,
-        requiresBeat: 'secret_starwell_reliquary_unlocked',
+        requiresBeat: 'starwell_seal_ne_lit',
         secretVisual: 'astral_seal',
-        lockedHint: 'A shimmering obsidian-and-starlight seal bars the eastern archway. Aligning the Tarnished Brass Orrery Dial nearby should dissolve it.',
+        lockedHint: 'A shimmering obsidian-and-starlight seal bars the eastern archway. Awakening the Astral Resonance Pylon in the Shattered Oculus Vault should dissolve it.',
       },
       {
         id: 'north_to_starwell_sanctum',
@@ -5980,24 +5849,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         label: 'Open Eastern Crossing Coffer',
         llewOpenText: 'Orion hoists a massive Eclipse-Forged Great Axe from the coffer alongside coastal gold!',
         brentOpenText: 'Brent draws a radiant Hearthguard Sunblade from the coffer alongside coin and a Greater Mending Elixir and Sovereign Panacea Vial!',
-      },
-    ],
-    pois: [
-      {
-        id: 'starwell_east_astrolabe',
-        x: 920,
-        y: 350,
-        radius: 80,
-        label: 'Align Tarnished Brass Orrery Dial',
-        glowTint: 0xffe094,
-        unlocksBeat: 'secret_starwell_reliquary_unlocked',
-        unlockToast: '✦ Secret Passage Unsealed! The eastern astral seal dissolves into starlight, opening the Astral Reliquary Vault!',
-        speakerLlew: 'Pemberton • Brass Orrery Dial',
-        portraitLlew: 'pemberton',
-        bodyLlew: 'Pemberton turns the tarnished brass meridian rings until the zenith star clicks into alignment. A ribbon of golden starlight shoots east—dissolving the sealed obsidian archway!\n\n"A hidden reliquary vault. Let us see what the Starwell\'s architects locked away."',
-        speakerBrent: 'Brent • Brass Orrery Dial',
-        portraitBrent: 'brent',
-        bodyBrent: 'Brent rotates the tarnished brass orrery rings into zenith alignment. With a resonant celestial chime, the eastern starlight seal dissolves, unveiling the Astral Reliquary Vault!',
       },
     ],
   },
@@ -6155,32 +6006,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         label: 'Open Gilded Astrolabe Coffer',
         llewOpenText: 'The defeated Mimic\'s hoard of silver sovereigns and lenses spills across the obsidian floor!',
         brentOpenText: 'The defeated Mimic\'s hoard of silver sovereigns and lenses spills across the obsidian floor!',
-      },
-    ],
-    pois: [
-      {
-        id: 'starwell_lore_gray_5',
-        x: 688,
-        y: 345,
-        radius: 82,
-        label: 'Inspect Row of Cracked Porcelain Ritual Masks',
-        glowTint: 0xc8a4ff,
-        speakerLlew: 'House Llew • Discarded Ritual Masks',
-        portraitLlew: 'hawke',
-        bodyLlew:
-          'A dozen silver-and-porcelain masks rest along the curved wall—each fractured cleanly across the eyes. A terse note beside them reads: "Imperfect transfers. Unworthy of the Gift."\n\n' +
-          'Hawke\'s jaw clenches: "Look at all these masks... Gray wasn\'t trying to help anyone down here. He just wanted to play kingmaker with magic he couldn\'t even control."\n\n' +
-          'Pemberton nods darkly: "And the worst of his failures is waiting in the central chamber."',
-        speakerBrent: 'Brent & Path • Discarded Ritual Masks',
-        portraitBrent: 'path',
-        bodyBrent:
-          'A dozen silver-and-porcelain masks rest along the curved wall—each fractured cleanly across the eyes. A terse note beside them reads: "Imperfect transfers. Unworthy of the Gift."\n\n' +
-          'Path\'s voice drops to a whisper: "Every one of these masks belonged to someone who trusted him... and he just tossed them aside when it went wrong."\n\n' +
-          'Brent frowns grimly: "Let\'s make sure this place stays quiet once we\'re done."',
-        bodyBrentWithNick:
-          'A dozen silver-and-porcelain masks rest along the curved wall—each fractured cleanly across the eyes. A terse note beside them reads: "Imperfect transfers. Unworthy of the Gift."\n\n' +
-          'Nick rests a hand briefly over one of the cracked masks, eyes shadowed: "He wanted to decide who was worthy of eternity—and never once asked whether he was worthy of judging them."\n\n' +
-          'Path nods quietly beside Brent: "At least we can put an end to what\'s suffering in the Astrolabe Chamber."',
       },
     ],
   },
@@ -6803,26 +6628,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         brentOpenText: 'Inside the coffer gleams the Starlight Echo Brooch, radiating crisp First Vigil starlight.',
       },
     ],
-    pois: [
-      {
-        id: 'cloister_hadrian_plaque',
-        x: 375,
-        y: 380,
-        radius: 90,
-        label: 'Inspect Banner of Ser Hadrian',
-        glowTint: 0xffe296,
-        speakerLlew: 'Orion • Banner of Ser Hadrian',
-        portraitLlew: 'orion',
-        bodyLlew:
-          'Orion studies the gleaming shield crest woven into the marble banner: "Ser Hadrian of the First Vigil—looks like he holds the western seal ahead."',
-        speakerBrent: 'Orion & Brent • Banner of Ser Hadrian',
-        portraitBrent: 'orion',
-        bodyBrent:
-          'A translucent ivory-and-gold tapestry depicts a silver-haired paladin holding a lantern-crested shield across a sea-cliff archway.\n\n' +
-          'Orion whistles low: "Ser Hadrian of the First Vigil... That\'s the kind of knight who doesn\'t yield an inch without testing our steel first."\n\n' +
-          'Brent nods: "If his echo guards the western seal to the Central Chamber, we\'ll meet him honorably in the nave ahead."',
-      },
-    ],
   },
 
   cloister_west_reliquary: {
@@ -7012,26 +6817,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
         label: 'Open Lavender Silk Reliquary Box',
         llewOpenText: 'Inside the silk-lined box shines the Sunken Choir Echo Pendant.',
         brentOpenText: 'Inside the silk-lined box shines the Sunken Choir Echo Pendant, humming softly with lantern warmth.',
-      },
-    ],
-    pois: [
-      {
-        id: 'cloister_linnet_plaque',
-        x: 1005,
-        y: 380,
-        radius: 90,
-        label: 'Inspect Tapestry of Sister Linnet',
-        glowTint: 0xd8b8ff,
-        speakerLlew: 'Hawke • Tapestry of Sister Linnet',
-        portraitLlew: 'hawke',
-        bodyLlew:
-          'Hawke studies the gilded violet silk depicting a hooded mystic with a lantern-staff: "Sister Linnet of the First Vigil—she must hold the eastern seal."',
-        speakerBrent: 'Path & Hawke • Tapestry of Sister Linnet',
-        portraitBrent: 'path',
-        bodyBrent:
-          'Warm amber threads glow softly around the likeness of a serene mystic-priestess raising a brass lantern-staff above a silent sea.\n\n' +
-          'Path smiles gently: "Sister Linnet—her memories aren\'t corrupted at all. She\'s still keeping her lantern lit for whoever walks these halls."\n\n' +
-          'Hawke adjusts his greatsword strap: "Then let\'s go earn her blessing in the eastern sanctuary and break the second seal."',
       },
     ],
   },
@@ -7245,13 +7030,13 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       llewIntroSpeaker: 'Ser Hadrian • Hall of the Unbroken Shield',
       llewIntroPortrait: 'ser_hadrian',
       llewIntroBody:
-        'Ser Hadrian salutes with his radiant greatsword: "Show me your resolve!"',
+        'Ser Hadrian plants his lantern-crested shield and salutes with steady, unhurried grace: "You know what I am—an echo of the First Vigil\'s oath. Draw your blades, and show me your resolve holds true."',
       brentIntroSpeaker: 'Ser Hadrian • Hall of the Unbroken Shield',
       brentIntroPortrait: 'ser_hadrian',
       brentIntroBody:
-        'In the center of the gilded marble nave stands SER HADRIAN OF THE FIRST VIGIL in his uncorrupted prime—silver hair gleaming beneath lantern-light, kite shield raised in serene, immovable poise.\n\n' +
-        '"No malice dwells in this trial, young hunters and sons of Llew," Ser Hadrian speaks with calm, resonant honor. "The Central Chamber holds a reckoning that will break the unprepared. Cross blades with me—and prove your four hearts hold fast as one!"\n\n' +
-        'Brent raises his rapier, Path lifts his staff, Orion grins over his war axe, and Hawke lowers his greatsword into guard: "Together—on my mark!"',
+        'Ser Hadrian plants his lantern-crested kite shield before him, his voice calm, resonant, and entirely free of malice.\n\n' +
+        '"Then step forward, hunters and sons of Llew. I bear you no ill will—yet the Central Chamber beyond will break any fellowship that wavers. Cross steel with this memory of the Shield, and prove your four hearts stand as one!"\n\n' +
+        'Brent raises his silver rapier beside Path, Orion, and Hawke: "With honor, Ser Hadrian—together, on my mark!"',
     },
   },
 
@@ -7311,13 +7096,13 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       llewIntroSpeaker: 'Sister Linnet • Sanctuary of the Guiding Lantern',
       llewIntroPortrait: 'sister_linnet',
       llewIntroBody:
-        'Sister Linnet raises her brass lantern-staff: "Let us measure the light you carry."',
+        'Sister Linnet inclines her head with serene warmth, raising her brass lantern-staff: "Do not fear this trial. Let us measure the light you carry."',
       brentIntroSpeaker: 'Sister Linnet • Sanctuary of the Guiding Lantern',
       brentIntroPortrait: 'sister_linnet',
       brentIntroBody:
-        'Beneath a canopy of drifting amber-violet lanterns stands SISTER LINNET OF THE FIRST VIGIL in her uncorrupted prime, her ivory-and-gold vestments glowing like starlit parchment.\n\n' +
-        '"I remember the warmth of those who came before you—and the grief that led one of our own astray," Sister Linnet says softly, raising her luminous lantern-staff. "If you mean to step into the Central Chamber, let me weigh your courage and your mercy in battle!"\n\n' +
-        'Path steadies his quarterstaff beside Brent, while Orion and Hawke flank the marble aisle: "We\'re ready—let\'s earn the Eastern Seal!"',
+        'Sister Linnet lifts her luminous lantern-staff, bathing the marble sanctuary in gentle, steady amber light.\n\n' +
+        '"I hold no cruelty toward you, travelers—only the Vigil\'s quiet duty to weigh those who seek the Central Chamber," she says softly, a knowing warmth in her voice. "Show me that your courage is tempered by mercy, and the Eastern Seal is yours!"\n\n' +
+        'Path steadies his quarterstaff beside Brent, Orion, and Hawke: "We\'ll meet your light honestly, Sister Linnet—let\'s earn the Eastern Seal!"',
     },
   },
 
@@ -7767,26 +7552,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       { id: 'cloister2_wwalk_1', kind: 'cloister_warden', level: 19, x: 540, y: 455, patrolRadius: 95 },
     ],
     chests: [],
-    pois: [
-      {
-        id: 'cloister2_wwalk_brazier',
-        x: 375,
-        y: 350,
-        radius: 86,
-        label: 'Inspect the Violet Starlight Brazier',
-        glowTint: 0xc59eff,
-        speakerLlew: 'Sullivan • Echoes of the Young Mage',
-        portraitLlew: 'sullivan',
-        bodyLlew:
-          'Cool indigo flames dance without smoke inside the carved stone basin.\n\n' +
-          'Sullivan glances toward the western arch: "Graham Greaves\'s reliquary lies just beyond this threshold. Stay sharp—his spells come fast."',
-        speakerBrent: 'Sullivan • Echoes of the Young Mage',
-        portraitBrent: 'sullivan',
-        bodyBrent:
-          'Cool indigo flames dance without smoke inside the carved stone basin.\n\n' +
-          'Sullivan glances toward the western arch: "Graham Greaves\'s reliquary lies just beyond this threshold. Stay sharp—his spells come fast."',
-      },
-    ],
   },
 
   cloister2_northern_gallery: {
@@ -7880,24 +7645,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       },
     ],
     pois: [
-      {
-        id: 'cloister2_gallery_plaque',
-        x: 340,
-        y: 345,
-        radius: 86,
-        label: 'Inspect the Twin Founders Tapestry',
-        glowTint: 0xd8b8ff,
-        speakerLlew: 'Lady Elenora Llew • Echoes Before the Fall',
-        portraitLlew: 'lady_llew',
-        bodyLlew:
-          'Silver and amber threads depict two young First Vigil companions standing side by side beneath an unbroken lantern—a long-haired mage in flowing robes to the west, and a smiling scythe-bearer in gleaming amber to the east.\n\n' +
-          'Lady Llew whispers: "To the west waits the memory of Gray as he once was... and to the east, his oldest friend before the centuries scarred them both."',
-        speakerBrent: 'Lady Elenora Llew • Echoes Before the Fall',
-        portraitBrent: 'lady_llew',
-        bodyBrent:
-          'Silver and amber threads depict two young First Vigil companions standing side by side beneath an unbroken lantern—a long-haired mage in flowing robes to the west, and a smiling scythe-bearer in gleaming amber to the east.\n\n' +
-          'Lady Llew whispers: "To the west waits the memory of Gray as he once was... and to the east, his oldest friend before the centuries scarred them both."',
-      },
       {
         id: 'cloister2_oath_lantern_2',
         x: 340,
@@ -8007,26 +7754,6 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       { id: 'cloister2_ewalk_1', kind: 'vigil_echoblade', level: 19, x: 525, y: 420, patrolRadius: 95 },
     ],
     chests: [],
-    pois: [
-      {
-        id: 'cloister2_ewalk_plinth',
-        x: 1005,
-        y: 350,
-        radius: 86,
-        label: 'Inspect the Crescent-Scythe Relief',
-        glowTint: 0xffcf78,
-        speakerLlew: 'Lady Elenora Llew • The Unscarred Reaper',
-        portraitLlew: 'lady_llew',
-        bodyLlew:
-          'A crescent scythe wreathed in olive leaves is chiseled cleanly into the marble arch.\n\n' +
-          'Lady Llew nods toward the eastern sanctuary: "Keep your guard up beyond this door—that scythe moves faster than the eye can follow."',
-        speakerBrent: 'Lady Elenora Llew • The Unscarred Reaper',
-        portraitBrent: 'lady_llew',
-        bodyBrent:
-          'A crescent scythe wreathed in olive leaves is chiseled cleanly into the marble arch.\n\n' +
-          'Lady Llew nods toward the eastern sanctuary: "Keep your guard up beyond this door—that scythe moves faster than the eye can follow."',
-      },
-    ],
   },
 
   cloister2_west_reliquary: {
@@ -8104,15 +7831,13 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       llewIntroSpeaker: 'Graham Greaves • Reliquary of the Young Mage',
       llewIntroPortrait: 'younger_gray',
       llewIntroBody:
-        'At the heart of the inlaid marble circle stands GRAHAM GREAVES of the First Vigil—dressed in flowing indigo-and-gold mage robes, long dark hair framing the unmistakably composed face you recognize, yet eyes still bright with earnest wonder.\n\n' +
-        '"No shadow dwells in this trial, travelers," Graham Greaves says softly, raising his silver-violet staff as starlight blooms around his sleeves. "Before I ever built a stronghold above these waves, I swore the First Vigil\'s vow to test every heart that walks the Hidden Way. Show me the strength that binds the three of you together!"\n\n' +
-        'Pemberton draws his rapier beside Sullivan and Lady Llew: "Steady now—even as a young mage, his magic hits like a tempest!"',
+        'The young Graham Greaves inclines his head with quiet, formal composure, silver-violet starlight gathering around his sleeves.\n\n' +
+        '"I have no wish to harm you needlessly," he says, his voice measured and bound to duty. "Yet I swore the First Vigil\'s oath to weigh every heart that approaches the Central Chamber. Step onto the circle—and prove your discipline is worthy of the path ahead."',
       brentIntroSpeaker: 'Graham Greaves • Reliquary of the Young Mage',
       brentIntroPortrait: 'younger_gray',
       brentIntroBody:
-        'At the heart of the inlaid marble circle stands GRAHAM GREAVES of the First Vigil—dressed in flowing indigo-and-gold mage robes, long dark hair framing the unmistakably composed face you recognize, yet eyes still bright with earnest wonder.\n\n' +
-        '"No shadow dwells in this trial, travelers," Graham Greaves says softly, raising his silver-violet staff as starlight blooms around his sleeves. "Before I ever built a stronghold above these waves, I swore the First Vigil\'s vow to test every heart that walks the Hidden Way. Show me the strength that binds the three of you together!"\n\n' +
-        'Pemberton draws his rapier beside Sullivan and Lady Llew: "Steady now—even as a young mage, his magic hits like a tempest!"',
+        'The young Graham Greaves inclines his head with quiet, formal composure, silver-violet starlight gathering around his sleeves.\n\n' +
+        '"I have no wish to harm you needlessly," he says, his voice measured and bound to duty. "Yet I swore the First Vigil\'s oath to weigh every heart that approaches the Central Chamber. Step onto the circle—and prove your discipline is worthy of the path ahead."',
     },
   },
 
@@ -8178,15 +7903,13 @@ const REALM_ROOMS: Record<PrototypeRealmRoomId, RealmRoomConfig> = {
       llewIntroSpeaker: 'Niklas Fenn • Sanctuary of the Unscarred Reaper',
       llewIntroPortrait: 'younger_nick',
       llewIntroBody:
-        'Astride the golden marble inlays stands NIKLAS FENN of the First Vigil—clad in gleaming dark-steel and amber battle gear, bright-eyed and poised, balancing his crescent war-scythe with effortless, laughing poise.\n\n' +
-        '"Well now—three brave souls marching down from the keep!" Niklas Fenn grins warmly, twirling his glowing amber scythe into a ready stance. "I won\'t go easy on you just because you\'re polite. Hold your ground, guard each other\'s backs, and earn the Northern Amber Seal!"\n\n' +
-        'Sullivan raises his glowing palm beside Pemberton and Lady Llew: "Watch his sweep—he\'s fast as lightning!"',
+        'Niklas Fenn grins broadly, spinning his crescent amber scythe in one easy arc before resting it across his shoulder.\n\n' +
+        '"Well, well—still staring like you\'ve seen a ghost? Relax, I\'m just the Vigil\'s memory keeping watch—no hard feelings!" He winks, dropping into a nimble stance. "Still, Gray wouldn\'t forgive me if I handed over the Amber Seal for free. Try not to blink—let\'s see if you three can keep up!"',
       brentIntroSpeaker: 'Niklas Fenn • Sanctuary of the Unscarred Reaper',
       brentIntroPortrait: 'younger_nick',
       brentIntroBody:
-        'Astride the golden marble inlays stands NIKLAS FENN of the First Vigil—clad in gleaming dark-steel and amber battle gear, bright-eyed and poised, balancing his crescent war-scythe with effortless, laughing poise.\n\n' +
-        '"Well now—three brave souls marching down from the keep!" Niklas Fenn grins warmly, twirling his glowing amber scythe into a ready stance. "I won\'t go easy on you just because you\'re polite. Hold your ground, guard each other\'s backs, and earn the Northern Amber Seal!"\n\n' +
-        'Sullivan raises his glowing palm beside Pemberton and Lady Llew: "Watch his sweep—he\'s fast as lightning!"',
+        'Niklas Fenn grins broadly, spinning his crescent amber scythe in one easy arc before resting it across his shoulder.\n\n' +
+        '"Well, well—still staring like you\'ve seen a ghost? Relax, I\'m just the Vigil\'s memory keeping watch—no hard feelings!" He winks, dropping into a nimble stance. "Still, Gray wouldn\'t forgive me if I handed over the Amber Seal for free. Try not to blink—let\'s see if you three can keep up!"',
     },
   },
 
@@ -8896,7 +8619,7 @@ export const SECRET_ROOM_UNLOCK_BEATS: Partial<Record<PrototypeRealmRoomId, stri
   wreck_vault: 'wreck_cabin_secret_unlocked',
   grotto_secret: 'secret_grotto_prism_unlocked',
   beacon_secret: 'secret_beacon_vault_unlocked',
-  starwell_east_vault: 'secret_starwell_reliquary_unlocked',
+  starwell_east_vault: 'starwell_seal_ne_lit',
   stronghold_lady_llew_quarters: 'stronghold_part2_quarters_unlocked',
 };
 
@@ -10345,9 +10068,20 @@ export class PrototypeRealmScene extends Phaser.Scene {
         spawnBossArchWreath(0x6b8cff, 0xa274ff, 0xdce8ff);
       } else if (this.roomId === 'cloister2_east_cloister_walk' && ex.id === 'east_to_cloister2_sanctuary') {
         spawnBossArchWreath(0xff9e2c, 0xffcf56, 0xfff2c2);
+      } else if (this.roomId === 'cloister_west_walk' && ex.id === 'north_to_cloister_west_nave') {
+        spawnBossArchWreath(0xffc864, 0xffe296, 0xfff5d4);
+      } else if (this.roomId === 'cloister_atrium' && ex.id === 'west_to_cloister_west_nave') {
+        spawnBossArchWreath(0xffc864, 0xffe296, 0xfff5d4);
+      } else if (this.roomId === 'cloister_east_walk' && ex.id === 'north_to_cloister_east_nave') {
+        spawnBossArchWreath(0xa874ff, 0xd8b8ff, 0xfff0ff);
+      } else if (this.roomId === 'cloister_atrium' && ex.id === 'east_to_cloister_east_nave') {
+        spawnBossArchWreath(0xa874ff, 0xd8b8ff, 0xfff0ff);
       }
       registerExitInteractive(ex);
     }
+
+    this.spawnStarwellPylonsAndBarrier(cfg);
+    this.maybeTriggerStarwellRoomBanter();
 
     // 2. Glowing Restorative Spring POI (restores HP, WP, and SP!)
     if (cfg.restorativeSpring) {
@@ -10971,13 +10705,37 @@ export class PrototypeRealmScene extends Phaser.Scene {
               .setDepth(ch.y)
           : null;
 
+      const isCloisterLegendaryChest =
+        (this.realmId === 'sunken_cloister' || this.realmId === 'sunken_cloister_part2') &&
+        Boolean(ch.equipmentLStory || ch.equipmentBStory);
+
       const sparkleAura = this.add
         .image(ch.x, ch.sparkleOnly ? ch.y - 16 : ch.y - 24, 'soft_glow')
-        .setTint(0xffe896)
+        .setTint(isCloisterLegendaryChest ? 0xffdf7a : 0xffe896)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setScale(ch.sparkleOnly ? 0.95 : 0.74)
-        .setAlpha(ch.sparkleOnly ? 0.34 : 0.24)
+        .setScale(isCloisterLegendaryChest ? 1.1 : ch.sparkleOnly ? 0.95 : 0.74)
+        .setAlpha(isCloisterLegendaryChest ? 0.42 : ch.sparkleOnly ? 0.34 : 0.24)
         .setDepth(ch.y + 2);
+
+      let legendaryStar: Phaser.GameObjects.Image | null = null;
+      if (isCloisterLegendaryChest && this.textures.exists('sparkle_star')) {
+        legendaryStar = this.add
+          .image(ch.x, ch.y - 36, 'sparkle_star')
+          .setTint(0xfff0a8)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(0.32)
+          .setAlpha(0.9)
+          .setDepth(ch.y + 4);
+        this.tweens.add({
+          targets: legendaryStar,
+          scale: { from: 0.24, to: 0.44 },
+          angle: 90,
+          duration: 1350,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
       this.glows.push({ sprite: sparkleAura, baseAlpha: ch.sparkleOnly ? 0.34 : 0.24, phase: Math.random() * Math.PI * 2 });
       this.tweens.add({
         targets: sparkleAura,
@@ -11119,12 +10877,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
           gameStore.seenStoryBeats.add(beatKey);
           audioManager.playSfx('victory');
           this.glows = this.glows.filter((g) => g.sprite !== sparkleAura);
-          const vfxTargets = [sparkleAura, glintStar, sparklePulseRing, subGlintStar].filter(Boolean);
+          const vfxTargets = [sparkleAura, glintStar, sparklePulseRing, subGlintStar, legendaryStar].filter(Boolean);
           this.tweens.killTweensOf(vfxTargets);
           sparkleAura.destroy();
           glintStar.destroy();
           sparklePulseRing?.destroy();
           subGlintStar?.destroy();
+          legendaryStar?.destroy();
           if (chestSprite?.active && hasOpenTex) {
             chestSprite
               .setTexture('props_painted_dungeon_chest_open')
@@ -11345,7 +11104,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
               : 195;
         const bossScale =
           b.kind === 'younger_nick'
-            ? 158 / 513
+            ? 158 / 256.5
             : Math.min(0.68, bossTargetH / Math.max(160, srcH));
         const bossFloating = isFloatingRealmEnemy(b.kind);
 
@@ -11365,7 +11124,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
           .image(b.x, bossFloating ? b.y - 18 : b.y, texKey)
           .setOrigin(0.5, bossFloating ? 0.92 : 1.0)
           .setScale(bossScale)
-          .setFlipX(b.kind === 'younger_gray' || b.kind === 'younger_nick')
+          .setFlipX(b.kind === 'younger_gray' || b.kind === 'younger_nick' || b.kind === 'ser_hadrian')
           .setDepth(b.y);
         this.blockers.push({ x: b.x - 52, y: b.y - 54, w: 104, h: 68 });
 
@@ -11374,18 +11133,61 @@ export class PrototypeRealmScene extends Phaser.Scene {
           this.realmId === 'tidal_grotto' ||
           this.realmId === 'tidal_beacon' ||
           this.realmId === 'sunken_starwell';
+        const isCloisterPart1 = this.realmId === 'sunken_cloister';
+        const isCloisterPart2 = this.realmId === 'sunken_cloister_part2';
+        const getCloisterUnlockState = () => {
+          const seen = gameStore.seenStoryBeats;
+          if (isCloisterPart1) {
+            const missing: string[] = [];
+            if (!seen.has('cloister_seal_scriptorium_lit')) missing.push('Entry Scriptorium');
+            if (!seen.has('cloister_seal_west_reliquary_lit')) missing.push('Western Vigil Reliquary');
+            if (!seen.has('cloister_seal_east_choir_lit')) missing.push('Eastern Choir Alcove');
+            return { unlocked: missing.length === 0, lit: 3 - missing.length, total: 3, missing, kindName: 'First Vigil Seals' };
+          }
+          if (isCloisterPart2) {
+            const missing: string[] = [];
+            if (!seen.has('cloister2_oath_lantern_1_lit')) missing.push('Stronghold Descent');
+            if (!seen.has('cloister2_oath_lantern_2_lit')) missing.push('Northern Echo Gallery');
+            if (!seen.has('cloister2_oath_lantern_3_lit')) missing.push('Southern Vigil Atrium');
+            return { unlocked: missing.length === 0, lit: 3 - missing.length, total: 3, missing, kindName: 'Oath Lanterns' };
+          }
+          return null;
+        };
         const initProg = getPrototypeRealmEnemyProgress(this.realmId);
+        const initCloisterLock = getCloisterUnlockState();
+        const isBossUnlockedInit = initCloisterLock
+          ? initCloisterLock.unlocked
+          : isTidalAnchorRealm || initProg.allNormalCleared;
         this.interactives.push({
           id: `boss_${b.spawnId}`,
           x: b.x,
           y: b.y + 18,
           radius: 132,
-          label: isTidalAnchorRealm || initProg.allNormalCleared
+          label: isBossUnlockedInit
             ? b.label
-            : `${b.label} (Locked: ${initProg.normalRemaining} Normal ${initProg.normalRemaining === 1 ? 'Enemy' : 'Enemies'} Remaining)`,
+            : initCloisterLock
+              ? `${b.label} (Locked: ${initCloisterLock.lit}/${initCloisterLock.total} ${initCloisterLock.kindName} Lit)`
+              : `${b.label} (Locked: ${initProg.normalRemaining} Normal ${initProg.normalRemaining === 1 ? 'Enemy' : 'Enemies'} Remaining)`,
           onInteract: () => {
+            const cloisterLock = getCloisterUnlockState();
             const prog = getPrototypeRealmEnemyProgress(this.realmId);
-            if (!isTidalAnchorRealm && !prog.allNormalCleared) {
+            if (cloisterLock && !cloisterLock.unlocked) {
+              audioManager.playSfx('ward');
+              this.cameras.main.shake(120, 0.003);
+              const isHearthguardBossWard =
+                !this.soloNick && (gameStore.isHearthguardPartyActive() || this.realmId === 'sunken_cloister_part2');
+              this.openDialogue({
+                speaker: isHearthguardBossWard
+                  ? 'Sullivan • Sanctum Seal Locked'
+                  : 'Brent & Path • Sanctum Seal Locked',
+                portrait: this.soloNick ? 'nick' : isHearthguardBossWard ? 'sullivan' : 'pemberton',
+                body: isCloisterPart2
+                  ? `An amber-violet ward surrounds the First Vigil guardian!\n\nSullivan inspects the unlit sigils: "We don't have to clear every echo in the halls—but all three **Oath Lanterns** must be kindled before the guardian will step onto the circle."\n\n✦ Oath Lanterns Lit: ${cloisterLock.lit}/3\n✦ Remaining Lanterns: ${cloisterLock.missing.join(', ')}`
+                  : `A pale marble ward surrounds the First Vigil guardian!\n\nPath lowers his staff: "We don't have to fight every roaming echo—but all three **First Vigil Seals** in the side wings must be awakened before the trial opens."\n\n✦ First Vigil Seals Lit: ${cloisterLock.lit}/3\n✦ Remaining Seals: ${cloisterLock.missing.join(', ')}`,
+              });
+              return;
+            }
+            if (!cloisterLock && !isTidalAnchorRealm && !prog.allNormalCleared) {
               audioManager.playSfx('ward');
               this.cameras.main.shake(120, 0.003);
               const isHearthguardBossWard =
@@ -12597,20 +12399,327 @@ export class PrototypeRealmScene extends Phaser.Scene {
     this.glows.push({ sprite, baseAlpha: alpha, phase: Math.random() * Math.PI * 2 });
   }
 
+  private isStarwellSanctumUnlocked(): boolean {
+    return (
+      gameStore.seenStoryBeats.has('red_story_started') ||
+      gameStore.seenStoryBeats.has('starwell_artifact_recovered') ||
+      gameStore.isMergedStoryActive() ||
+      (gameStore.seenStoryBeats.has('starwell_seal_nw_lit') &&
+        gameStore.seenStoryBeats.has('starwell_seal_ne_lit'))
+    );
+  }
+
+  private spawnStarwellPylonsAndBarrier(cfg: RealmRoomConfig): void {
+    if (this.realmId !== 'sunken_starwell') return;
+
+    // 1. Sealed astral barrier over the Ritual Astrolabe Chamber arch in starwell_east_hub (open in Red Story)
+    if (this.roomId === 'starwell_east_hub' && !this.isStarwellSanctumUnlocked()) {
+      const sanctumExit = cfg.exits.find((ex) => ex.id === 'north_to_starwell_sanctum');
+      if (sanctumExit) {
+        const bx = sanctumExit.x;
+        const by = sanctumExit.y - 16;
+        const barrier = this.add.graphics().setDepth(by + 5);
+        barrier.lineStyle(3.5, 0xc898ff, 0.92);
+        barrier.strokeEllipse(bx, by, 148, 42);
+        barrier.fillStyle(0x6c38d8, 0.28);
+        barrier.fillEllipse(bx, by, 142, 36);
+        barrier.lineStyle(2, 0xfff2b2, 0.78);
+        barrier.strokeCircle(bx, by - 44, 24);
+        barrier.lineBetween(bx - 48, by, bx + 48, by);
+        this.tweens.add({
+          targets: barrier,
+          alpha: { from: 0.65, to: 1.0 },
+          duration: 1200,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
+    }
+
+    // 2. Interactive Astral Resonance Pylons in NW & NE Observatories (custom crystal obelisks, no POI sparkles)
+    const pylonConfig =
+      this.roomId === 'starwell_nw_observatory'
+        ? {
+            id: 'starwell_pylon_nw',
+            beat: 'starwell_seal_nw_lit',
+            x: Math.round(688 * (SCROLL_ROOM_W / ROOM_W)),
+            y: Math.round(335 * (SCROLL_ROOM_H / ROOM_H)),
+            wingName: 'Western Observatory',
+          }
+        : this.roomId === 'starwell_ne_observatory'
+          ? {
+              id: 'starwell_pylon_ne',
+              beat: 'starwell_seal_ne_lit',
+              x: Math.round(688 * (SCROLL_ROOM_W / ROOM_W)),
+              y: Math.round(335 * (SCROLL_ROOM_H / ROOM_H)),
+              wingName: 'Eastern Observatory',
+            }
+          : null;
+
+    if (!pylonConfig) return;
+
+    const { x: px, y: py, beat, wingName, id } = pylonConfig;
+    const isLit = gameStore.seenStoryBeats.has(beat);
+
+    const halo = this.add
+      .image(px, py - 24, 'soft_glow')
+      .setTint(isLit ? 0xffe494 : 0xa06eff)
+      .setBlendMode(Phaser.BlendModes.ADD)
+      .setScale(isLit ? 1.75 : 1.2)
+      .setAlpha(isLit ? 0.52 : 0.34)
+      .setDepth(py - 2);
+
+    const pylonGfx = this.add.graphics().setDepth(py);
+    const drawPylon = (lit: boolean) => {
+      pylonGfx.clear();
+      // Pedestal
+      pylonGfx.fillStyle(0x1f1933, 0.96);
+      pylonGfx.fillRoundedRect(px - 26, py - 14, 52, 20, 6);
+      pylonGfx.lineStyle(2, lit ? 0xffe494 : 0x8f72cc, 0.95);
+      pylonGfx.strokeRoundedRect(px - 26, py - 14, 52, 20, 6);
+      // Tall floating star-crystal
+      pylonGfx.fillStyle(lit ? 0x9ef6ff : 0x5c3aa8, 0.92);
+      pylonGfx.fillTriangle(px, py - 92, px - 18, py - 46, px + 18, py - 46);
+      pylonGfx.fillTriangle(px, py - 16, px - 18, py - 46, px + 18, py - 46);
+      pylonGfx.lineStyle(2.5, lit ? 0xfff5c0 : 0xc8a4ff, 1);
+      pylonGfx.strokeTriangle(px, py - 92, px - 18, py - 46, px + 18, py - 46);
+      pylonGfx.strokeTriangle(px, py - 16, px - 18, py - 46, px + 18, py - 46);
+      // Orbiting celestial ring
+      pylonGfx.lineStyle(2, lit ? 0xffe082 : 0x8a6cd6, lit ? 0.92 : 0.55);
+      pylonGfx.strokeEllipse(px, py - 48, 66, 22);
+    };
+    drawPylon(isLit);
+
+    this.tweens.add({
+      targets: halo,
+      scale: { from: isLit ? 1.55 : 1.05, to: isLit ? 1.95 : 1.38 },
+      duration: 1400,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
+
+    this.interactives.push({
+      id,
+      x: px,
+      y: py - 12,
+      radius: 96,
+      label: isLit
+        ? `Astral Resonance Pylon (${wingName} • Awakened)`
+        : `Awaken Astral Resonance Pylon (${wingName})`,
+      onInteract: () => {
+        if (gameStore.seenStoryBeats.has(beat)) {
+          audioManager.playSfx('click');
+          gameEvents.emit('ui:show-toast', `✦ ${wingName} Astral Resonance Pylon is already humming with starlight.`);
+          return;
+        }
+        gameStore.seenStoryBeats.add(beat);
+        drawPylon(true);
+        halo.setTint(0xffe494).setScale(1.85).setAlpha(0.56);
+        this.spawnHealBurst(px, py - 44, 0xffe494);
+        audioManager.playSfx('levelup');
+        void gameStore.saveNow();
+
+        const bothLit =
+          gameStore.seenStoryBeats.has('starwell_seal_nw_lit') &&
+          gameStore.seenStoryBeats.has('starwell_seal_ne_lit');
+        if (bothLit) {
+          gameEvents.emit(
+            'ui:show-toast',
+            '✦ Both Astral Resonance Pylons Awakened — The Ritual Astrolabe Chamber is now unsealed!'
+          );
+        } else {
+          gameEvents.emit(
+            'ui:show-toast',
+            `✦ Astral Resonance Pylon Awakened (1/2) — Seek the second pylon in the opposite observatory!`
+          );
+        }
+      },
+    });
+  }
+
+  private maybeTriggerStarwellRoomBanter(): void {
+    if (this.realmId !== 'sunken_starwell') return;
+    if (!gameStore.isLlewPartyActive()) return;
+    if (
+      gameStore.seenStoryBeats.has('red_story_started') ||
+      gameStore.seenStoryBeats.has('starwell_artifact_recovered')
+    ) {
+      return;
+    }
+
+    const banterMap: Record<
+      string,
+      { beat: string; speaker: string; portrait: PortraitId; body: string }
+    > = {
+      starwell_entry: {
+        beat: 'starwell_llew_entry_banter',
+        speaker: 'Pemberton & Hawke • The Sunken Starwell',
+        portrait: 'pemberton',
+        body:
+          'Concentric silver rings spiral across the cold obsidian floor.\n\n' +
+          'Pemberton draws both rapiers: "So this is the Sunken Starwell—the old site of the Gifting Ritual. Abandoned for decades, yet the air still hums."\n\n' +
+          'Hawke glances down the flanking arches: "Three wings branching off ahead. Whatever artifact we need will be in the deepest chamber."',
+      },
+      starwell_west_alcove: {
+        beat: 'starwell_llew_west_alcove_banter',
+        speaker: 'Pemberton & Orion • Gray\'s Ritual Ledger',
+        portrait: 'pemberton',
+        body:
+          'Pemberton flips open an etched slate ledger on the dais, his lip curling in disgust: "Listen to this—\'Trial VII: the Gift fractures when poured into a lesser vessel... I alone must choose who is worthy and discard the rest.\'"\n\n' +
+          'Orion scowls, gripping his war axe: "Treating living people like cracked cups. Makes my skin crawl."',
+      },
+      starwell_east_alcove: {
+        beat: 'starwell_llew_east_alcove_banter',
+        speaker: 'Hawke & Pemberton • Shattered Chalkboard',
+        portrait: 'hawke',
+        body:
+          'Hawke kicks a shard of a split silver calculation board: "Gray couldn\'t make his own ritual work, so he blamed everyone else for \'mortal weakness\' and crowned himself judge of Teyrnas."\n\n' +
+          'Pemberton nods grimly: "Pride without conscience—and he left his mess down here."',
+      },
+      starwell_central_corridor: {
+        beat: 'starwell_llew_central_banter',
+        speaker: 'Orion & Hawke • Crossed-Out Star-Chart',
+        portrait: 'orion',
+        body:
+          'Orion eyes a cracked astral chart covered in crossed-out names: "\'Twenty candidates measured. Nineteen found wanting.\' Nineteen people crossed out like bad livestock!"\n\n' +
+          'Hawke mutters darkly: "Nobody gave him the right to measure anyone\'s worth."',
+      },
+      starwell_spring: {
+        beat: 'starwell_llew_spring_banter',
+        speaker: 'Hawke • Luminous Wellspring',
+        portrait: 'hawke',
+        body:
+          'Hawke reads an older, steadier carving along the silver basin rim: "\'Before the stars are weighed, let the traveler rest whole.\' At least whoever built this spring originally had some sense."',
+      },
+      starwell_nw_observatory: {
+        beat: 'starwell_llew_nw_masks_banter',
+        speaker: 'Hawke & Pemberton • Cracked Ritual Masks',
+        portrait: 'hawke',
+        body:
+          'A row of silver-and-porcelain masks lies fractured across the eyes beside a note: "Imperfect transfers."\n\n' +
+          'Hawke clenches his jaw: "Gray just tossed them aside when it went wrong." Pemberton nods toward the resonance pylon: "And the worst of his failures waits in the central chamber."',
+      },
+    };
+
+    const entry = banterMap[this.roomId];
+    if (!entry || gameStore.seenStoryBeats.has(entry.beat)) return;
+    gameStore.seenStoryBeats.add(entry.beat);
+    this.time.delayedCall(260, () => {
+      if (!this.scene.isActive('PrototypeRealmScene') || this.dialogueOpen) return;
+      this.openDialogue({
+        speaker: entry.speaker,
+        portrait: entry.portrait,
+        body: entry.body,
+      });
+    });
+  }
+
+  private checkCloisterBossSightProximity(): void {
+    if (!this.bossSprite || !this.player || this.dialogueOpen || this.transitioning) return;
+    const cfg = REALM_ROOMS[this.roomId];
+    if (!cfg?.boss) return;
+    if (
+      gameStore.defeatedSpawnIds.has(cfg.boss.spawnId) ||
+      gameStore.seenStoryBeats.has(cfg.boss.compBeat)
+    ) {
+      return;
+    }
+
+    const dist = Phaser.Math.Distance.Between(
+      this.player.x,
+      this.player.y,
+      this.bossSprite.x,
+      this.bossSprite.y
+    );
+    if (dist > 560) return;
+
+    const sightMap: Record<
+      string,
+      { beat: string; speaker: string; portrait: PortraitId; body: string }
+    > = {
+      cloister_west_nave: {
+        beat: 'cloister_hadrian_sight_seen',
+        speaker: 'Brent & Orion • Ser Hadrian of the First Vigil',
+        portrait: 'brent',
+        body:
+          'Everyone stops dead as the tall, silver-haired knight ahead comes into view—shield raised, lantern-crest gleaming.\n\n' +
+          'Brent catches his breath: "Wait... is that *Ser Hadrian* of the First Vigil?! We\'re supposed to fight a living legend?!"\n\n' +
+          'Orion swallows hard, gripping his war axe: "Look closer—he\'s translucent around the edges. Just a memory-construct, likely conjured by Graham\'s power to keep intruders out of the Central Chamber."\n\n' +
+          'Path nods steadily: "He isn\'t cruel or out for blood—he\'s here to test our character before we go any further."',
+      },
+      cloister_east_nave: {
+        beat: 'cloister_linnet_sight_seen',
+        speaker: 'Path & Hawke • Sister Linnet of the First Vigil',
+        portrait: 'path',
+        body:
+          'Beneath the drifting amber-violet lanterns stands a serene mystic-priestess in ivory vestments, her brass lantern-staff glowing softly.\n\n' +
+          'Hawke stiffens in disbelief: "Hold on—that\'s Sister Linnet! Of the First Vigil! Are you telling me we have to cross blades with *her*?!"\n\n' +
+          'Path\'s voice is hushed with awe: "She\'s not truly here, Hawke—she\'s a memory-construct of who she once was, conjured by Graham\'s power to guard the Central Chamber."\n\n' +
+          'Brent lowers his guard just a fraction: "Not aggressive, not cruel... just a Vigil trial to test who we are before she\'ll yield the Eastern Seal."',
+      },
+      cloister2_west_reliquary: {
+        beat: 'cloister2_gray_sight_seen',
+        speaker: 'Pemberton & Sullivan • Graham Greaves of the First Vigil',
+        portrait: 'pemberton',
+        body:
+          'Across the inlaid marble circle stands a young mage in flowing indigo-and-gold robes—long dark hair, calm eyes, unmistakable features.\n\n' +
+          'Pemberton\'s hand freezes on his rapier: "No... that\'s *Graham Greaves*?! How can he be down here—looking like he stepped straight out of the First Vigil?!"\n\n' +
+          'Lady Elenora exhales slowly, watching the starlight shimmer around his sleeves: "It isn\'t the man waiting above us, Pemberton. It\'s a memory-construct of who he once was—conjured by his own power to bar the Central Chamber."\n\n' +
+          'Sullivan nods grimly: "Before bitterness twisted him, he swore to test the character of anyone who walked the Hidden Way. He means us no cruelty—only duty."',
+      },
+      cloister2_east_sanctuary: {
+        beat: 'cloister2_nick_sight_seen',
+        speaker: 'Sullivan & Lady Elenora • Niklas Fenn of the First Vigil',
+        portrait: 'sullivan',
+        body:
+          'In the golden-veined sanctum ahead, a bright-eyed warrior in gleaming amber battle gear balances a crescent war-scythe with effortless swagger.\n\n' +
+          'Sullivan freezes mid-step, torn between shock and an involuntary, startled laugh: "Nick?! Hold on—not a single gray strand in his hair... that\'s *Niklas Fenn* in his First Vigil prime! We have to cross blades with *him*? Now I really am nervous."\n\n' +
+          'Lady Elenora\'s eyes narrow thoughtfully as she notices the faint shimmer around his boots: "Steady, Sullivan. That isn\'t the real man—it\'s a memory-construct conjured by Graham\'s power to keep intruders out of the Central Chamber."\n\n' +
+          'Pemberton shifts into guard with a dry sigh: "And judging by that grin, he isn\'t here out of cruelty or malice. He\'s bound to test our character before he\'ll yield the Amber Seal—and I doubt he\'ll let us off easy."',
+      },
+    };
+
+    const entry = sightMap[this.roomId];
+    if (!entry || gameStore.seenStoryBeats.has(entry.beat)) return;
+    gameStore.seenStoryBeats.add(entry.beat);
+    this.openDialogue({
+      speaker: entry.speaker,
+      portrait: entry.portrait,
+      body: entry.body,
+    });
+  }
+
   private spawnAmbientMotes(tint: number): void {
-    if (!this.textures.exists('ember_spark')) return;
+    const isStarwell = this.realmId === 'sunken_starwell';
+    if (!this.textures.exists('ember_spark') && !(isStarwell && this.textures.exists('sparkle_star'))) return;
     const { w: curW, h: curH } = this.getCurrentRoomSize();
-    const count = curW > ROOM_W ? 34 : 20;
+    const count = isStarwell ? (curW > ROOM_W ? 56 : 36) : curW > ROOM_W ? 34 : 20;
+    const starColors = [tint, 0xfff2b2, 0xc8a4ff, 0x8ef2ff];
     for (let i = 0; i < count; i++) {
-      const bx = Phaser.Math.Between(210, curW - 210);
-      const by = Phaser.Math.Between(160, curH - 120);
+      const bx = Phaser.Math.Between(180, curW - 180);
+      const by = Phaser.Math.Between(130, curH - 110);
+      const useStar = isStarwell && i % 2 === 0 && this.textures.exists('sparkle_star');
+      const tex = useStar ? 'sparkle_star' : 'ember_spark';
       const sprite = this.add
-        .image(bx, by, 'ember_spark')
-        .setTint(tint)
+        .image(bx, by, tex)
+        .setTint(isStarwell ? starColors[i % starColors.length] : tint)
         .setBlendMode(Phaser.BlendModes.ADD)
-        .setScale(Phaser.Math.FloatBetween(0.28, 0.56))
-        .setAlpha(Phaser.Math.FloatBetween(0.14, 0.34))
+        .setScale(useStar ? Phaser.Math.FloatBetween(0.16, 0.34) : Phaser.Math.FloatBetween(0.28, 0.56))
+        .setAlpha(useStar ? Phaser.Math.FloatBetween(0.32, 0.72) : Phaser.Math.FloatBetween(0.14, 0.34))
         .setDepth(3500);
+      if (useStar) {
+        this.tweens.add({
+          targets: sprite,
+          angle: { from: -18, to: 18 },
+          scale: { from: sprite.scaleX * 0.75, to: sprite.scaleX * 1.25 },
+          duration: Phaser.Math.Between(1600, 2900),
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+      }
       this.dustMotes.push({
         sprite,
         baseX: bx,
@@ -13290,6 +13399,26 @@ export class PrototypeRealmScene extends Phaser.Scene {
 
   private triggerExit(ex: RealmExitDef): void {
     if (this.transitioning) return;
+    if (this.roomId === 'starwell_east_hub' && ex.id === 'north_to_starwell_sanctum' && !this.isStarwellSanctumUnlocked()) {
+      this.moveTarget = null;
+      this.pendingInteract = null;
+      this.moveMarker.setVisible(false);
+      audioManager.playSfx('ward');
+      const nwLit = gameStore.seenStoryBeats.has('starwell_seal_nw_lit');
+      const neLit = gameStore.seenStoryBeats.has('starwell_seal_ne_lit');
+      const remaining: string[] = [];
+      if (!nwLit) remaining.push('**Northwestern Observatory** (Astral Fracture Hall)');
+      if (!neLit) remaining.push('**Northeastern Observatory** (Shattered Oculus Vault)');
+      this.openDialogue({
+        speaker: 'Astral Seal • Ritual Astrolabe Chamber',
+        portrait: 'pemberton',
+        body:
+          'A crackling violet astral barrier bars the northern archway leading into the **Ritual Astrolabe Chamber**.\n\n' +
+          `Pemberton studies the twin empty sigils flanking the stone: "Two Astral Resonance Pylons hold this seal shut. We still need to awaken the pylon in the ${remaining.join(' and ')}."`,
+      });
+      this.doorGraceExits.add(ex.id);
+      return;
+    }
     if (this.roomId === 'cloister2_stronghold_descent' && ex.id === 'north_to_stronghold_hallway') {
       this.moveTarget = null;
       this.pendingInteract = null;
@@ -13829,7 +13958,9 @@ export class PrototypeRealmScene extends Phaser.Scene {
       }
       // Slot 3: Lady Elenora Llew (full 4-directional idle, walking, and running with consistent visible height)
       const ladyTargetH = 112 * scaleMult;
-      const ladyArmed = gameStore.seenStoryBeats.has('stronghold_armory_hearthguard_geared');
+      const ladyArmed =
+        gameStore.seenStoryBeats.has('stronghold_armory_hearthguard_geared') ||
+        this.realmId === 'sunken_cloister_part2';
       const ladyOpaque: Record<string, number> = {
         npc_lady_llew_standing: 556,
         lady_llew_front: 542,
@@ -14162,6 +14293,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
     if (this.doorTransitionCooldown > 0) {
       this.doorTransitionCooldown = Math.max(0, this.doorTransitionCooldown - dt);
     }
+    this.checkCloisterBossSightProximity();
 
     if (this.debugCoordsEl && isDebugMapOverlayEnabled() && this.player) {
       const cfg = REALM_ROOMS[this.roomId];
