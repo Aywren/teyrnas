@@ -12,6 +12,7 @@
 10. Click **Create Server** \- you should now see the server running  
 11. Click the name of the server  
 12. Click the server URL \- this will launch the game in a new browser window, ready to play
+13. Simple Web server will remember your server in the future, so all you need to do is launch from the URL!
 
 ## Importing a Save
 
