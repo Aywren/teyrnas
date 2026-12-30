@@ -143,6 +143,7 @@ export function openDebugStoryJump(): void {
         <button type="button" class="btn-secondary dbg-story-btn" data-jump="m_story" style="text-align:left;padding:8px 10px;font-size:12.5px;">M Story • Merged Party Coast</button>
         <button type="button" class="btn-secondary dbg-story-btn" data-jump="stronghold" style="text-align:left;padding:8px 10px;font-size:12.5px;">Hearthguard Trio • Stronghold</button>
         <button type="button" class="btn-secondary dbg-story-btn" data-jump="cloister" style="text-align:left;padding:8px 10px;font-size:12.5px;">Hearthguard Trio • Sunken Cloister</button>
+        <button type="button" class="btn-secondary dbg-story-btn" data-jump="cloister2_boss_test" style="text-align:left;padding:8px 10px;font-size:12.5px;border-color:#2e6b4e;color:#1b4733;font-weight:700;">Hearthguard Trio • Hidden Way 2 (Lv. 20 Boss Test)</button>
         <button type="button" class="btn-secondary dbg-story-btn" data-jump="reunion_1_test" style="text-align:left;padding:8px 10px;font-size:12.5px;border-color:#2e6b4e;color:#1b4733;font-weight:700;">✦ Test • Reunion 1 Cutscene</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="final_battle_save_spot" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Final Battle • Save Spot (All Lv. 20)</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="final_battle_part4" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Final Battle 4 • Post-Battle Cutscene</button>
@@ -217,6 +218,9 @@ export function openDebugStoryJump(): void {
         } else if (jump === 'cloister') {
           applyPartyPreset('hearthguard_trio');
           g.enterPrototypeRealm?.('sunken_cloister_part1' as PrototypeRealmId);
+        } else if (jump === 'cloister2_boss_test') {
+          gameStore.prepareHiddenWay2BossTest();
+          g.enterPrototypeRealm?.('sunken_cloister_part2' as PrototypeRealmId, 'cloister2_northern_gallery');
         } else if (jump === 'reunion_1_test') {
           applyPartyPreset('hearthguard_trio');
           g.startReunionTest?.();

@@ -1787,6 +1787,125 @@ export class GameStateStore {
     this.emitHudUpdate();
   }
 
+  /**
+   * Debug helper: prepares the Hearthguard Trio (Sullivan, Pemberton, Lady Elenora)
+   * at Level 20 with all Hidden Way 2 (sunken_cloister_part2) legendary gear,
+   * clears all normal enemies in Hidden Way 2, and leaves both bosses open to test.
+   */
+  public prepareHiddenWay2BossTest(): void {
+    const lv20Xp = GameStateStore.xpForNextLevel(20);
+    const boostToLv20 = <
+      T extends {
+        level: number;
+        maxHp: number;
+        hp: number;
+        maxMp: number;
+        mp: number;
+        maxSp?: number;
+        sp?: number;
+        atk: number;
+        def: number;
+        nextXp?: number;
+        xp?: number;
+        healPower?: number;
+        resonancePower?: number;
+      },
+    >(
+      u: T,
+      minHp: number,
+      minMp: number,
+      minSp: number,
+      minAtk: number,
+      minDef: number
+    ): T => {
+      const delta = Math.max(0, 20 - (u.level || 1));
+      u.level = 20;
+      u.xp = 0;
+      u.nextXp = lv20Xp;
+      u.maxHp = Math.max(minHp, u.maxHp + delta * 14);
+      u.hp = u.maxHp;
+      u.maxMp = Math.max(minMp, u.maxMp + delta * 5);
+      u.mp = u.maxMp;
+      if (typeof u.maxSp === 'number') {
+        u.maxSp = Math.max(minSp, u.maxSp + delta * 3);
+        u.sp = u.maxSp;
+      }
+      u.atk = Math.max(minAtk, u.atk + delta * 3);
+      u.def = Math.max(minDef, u.def + delta * 2);
+      if (typeof u.healPower === 'number' && u.healPower > 0) {
+        u.healPower = Math.max(44, u.healPower + delta * 3);
+      }
+      if (typeof u.resonancePower === 'number') {
+        u.resonancePower = Math.max(64, u.resonancePower + delta * 4);
+      }
+      return u;
+    };
+
+    if (!this.isMergedStoryActive()) {
+      this.startMergedStory();
+    }
+    this.activateHearthguardParty();
+
+    const hiddenWay2LegendaryIds = [
+      'memory_pemberton_rapiers',
+      'memory_sullivan_focus',
+      'memory_lady_llew_pistols',
+      'memory_choir_pendant',
+      'memory_starlight_brooch',
+      'memory_aegis_crest',
+      'memory_vigil_signet',
+    ];
+    for (const id of hiddenWay2LegendaryIds) {
+      this.ownedEquipment.add(id);
+    }
+
+    // Hearthguard Trio gear slots: brent = Sullivan, path = Pemberton, sullivan = Lady Elenora
+    this.equippedGear.brent = { weapon: 'memory_sullivan_focus', trinket: 'memory_choir_pendant', clockworkTrinket: null };
+    this.equippedGear.path = { weapon: 'memory_pemberton_rapiers', trinket: 'memory_aegis_crest', clockworkTrinket: null };
+    this.equippedGear.sullivan = { weapon: 'memory_lady_llew_pistols', trinket: 'memory_vigil_signet', clockworkTrinket: null };
+
+    boostToLv20(this.stats, 280, 148, 82, 74, 42);
+    boostToLv20(this.companion, 290, 98, 98, 76, 43);
+    boostToLv20(this.sullivan, 275, 118, 92, 75, 41);
+
+    this.sullivanStarlightUnlocked = false;
+    this.sullivanVeiledUnlocked = true;
+    this.quest.sullivanJoined = true;
+    this.seenStoryBeats.delete('sullivan_starlight_awakened');
+
+    const clearedNormalSpawns = [
+      'cloister2_desc_1',
+      'cloister2_bastion_1',
+      'cloister2_bastion_2',
+      'cloister2_script_1',
+      'cloister2_script_2',
+      'cloister2_wwalk_1',
+      'cloister2_gal_1',
+      'cloister2_ewalk_1',
+      'cloister2_west_1',
+      'cloister2_east_1',
+      'cloister2_wnave_1',
+      'cloister2_wnave_2',
+      'cloister2_atr_1',
+      'cloister2_enave_1',
+      'cloister2_enave_2',
+      'cloister2_vest_1',
+      'cloister2_vest_2',
+    ];
+    for (const spawnId of clearedNormalSpawns) {
+      this.defeatedSpawnIds.add(spawnId);
+    }
+
+    // Leave both Hidden Way 2 mini-bosses open to test
+    this.defeatedSpawnIds.delete('cloister2_boss_younger_gray');
+    this.defeatedSpawnIds.delete('cloister2_boss_younger_nick');
+    this.seenStoryBeats.delete('cloister2_gray_defeated');
+    this.seenStoryBeats.delete('cloister2_nick_defeated');
+    this.seenStoryBeats.delete('cloister2_central_opened');
+
+    this.emitHudUpdate();
+  }
+
   public getPembertonSovereignMount(): TamedMountData {
     return createLlewBondedMounts().brent!;
   }

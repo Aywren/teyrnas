@@ -1211,7 +1211,7 @@ export class LlewMansionScene extends Phaser.Scene {
                               speakerTone: 'llew',
                               body:
                                 'Orion chuckles, stepping between them as the voice of reason: "Alright, alright—save the banter for the road, you two. We\'re clean, our heads are clear, and brooding won\'t beat Lord Greaves. What\'s our actual next move, Pem?"\n\n' +
-                                'Pemberton\'s expression steadies into sharp, aristocratic focus. "I didn\'t sit idle while the water was heating. Before we even stepped into the bathing chambers, I dispatched riders—swift couriers to several of my trusted connections to the south to follow up on a possible lead."\n\n' +
+                                'Pemberton\'s expression steadies into sharp, aristocratic focus: "I didn\'t sit idle while the water was heating. Before we even stepped into the bathing chambers, I dispatched riders—swift couriers to several of my trusted connections to the south to follow up on a possible lead."\n\n' +
                                 'Hawke tilts his head, eyebrows lifting: "A lead on what, exactly? You\'ve been keeping that close to the chest, Pem."',
                               actions: [
                                 {
@@ -1730,7 +1730,7 @@ export class LlewMansionScene extends Phaser.Scene {
                                                                                               body:
                                                                                                 'Pemberton drops heavily into the burgundy velvet reading chair in sheer exasperation, pressing one hand tiredly to his forehead and letting out a long, defeated sigh.\n\n' +
                                                                                                 '"...By the wings of Wyndham, I wish Father were here to straighten out this whole mess. He always knew which noble house to silence, which ledger to sign, and how to keep Mother steady."\n\n' +
-                                                                                                'He lowers his hand slowly, his gaze hardening with quiet resolve as he looks up at Orion and Hawke: "He isn\'t here, though. It all falls to me to figure out—and I won\'t let this family fall apart on my watch."',
+                                                                                                'Pemberton lowers his hand slowly, his gaze hardening with quiet resolve as he looks up at his brothers: "He isn\'t here, though. It all falls to me to figure out—and I won\'t let this family fall apart on my watch."',
                                                                                               actions: [
                                                                                                 {
                                                                                                   label: 'Rest for the Night',

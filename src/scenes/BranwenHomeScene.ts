@@ -3897,7 +3897,7 @@ export class BranwenHomeScene extends Phaser.Scene {
           speakerTone: 'brent',
           body:
             'Finch pushes her brass goggles up onto her forehead the moment Orion and Hawke step into her workshop. One look at the empty space beside them—and the quiet, hollow exhaustion in Hawke\'s eyes—and she sets her wrench down at once.\n\n' +
-            '"Hawke... Orion... where\'s Pemberton? Wait—don\'t try to brush me off like you did Mom and Dad. I can see it written all over your face."',
+            '"Halston... Orion... where\'s Pemberton? Wait—don\'t try to brush me off like you did Mom and Dad. I can see it written all over your face."',
           actions: [
             {
               label: 'Hear Finch Out',
@@ -3910,7 +3910,7 @@ export class BranwenHomeScene extends Phaser.Scene {
                   speakerTone: 'brent',
                   body:
                     'Hawke exhales shakily, rubbing the back of his neck: "Gray took him, Finch. Straight out of the Starwell—and now he\'s locked behind some impossible cliffside barrier with our mother. Without Pem calling the shots, I don\'t even know if we can pull this off..."\n\n' +
-                    'Finch steps right up to Hawke and pokes him firmly in the chest, her eyes fierce and bright: "Hey! Listen to me, Hawke Llew! You didn\'t tear through three ancient ruins, help me wire a harmonic Ward-Breaker with steady hands, and shatter a Veiled barrier just to lose your nerve now!\n\n' +
+                    'Finch steps right up to Hawke and pokes him firmly in the chest, her eyes fierce and bright: "Hey! Listen to me, Halston! You didn\'t tear through three ancient ruins, help me wire a harmonic Ward-Breaker with steady hands, and shatter a Veiled barrier just to lose your nerve now!\n\n' +
                     '"You\'re smarter and braver than you ever give yourself credit for—and Orion\'s right beside you. **Don\'t you dare give up the search for Pem!** Every barrier has a weakness, every lock has a seam, and if anyone in Teyrnas is stubborn enough to bring their brother home, it\'s you two."\n\n' +
                     'A faint, genuine spark returns to Hawke\'s eyes as he meets her gaze and nods: "...Thanks, Finch. I needed to hear that. We won\'t stop until Pem\'s back."',
                   actions: [{ label: '"We won\'t give up, Finch."', primary: true, onClick: () => gameEvents.emit('ui:close-dialogue') }],
@@ -3967,7 +3967,7 @@ export class BranwenHomeScene extends Phaser.Scene {
           speakerTone: 'llew',
           body:
             'The moment the bedroom door opens, Finch pushes her brass goggles up onto her forehead with a sudden bright grin—smudging a fresh streak of grease across her cheek.\n\n' +
-            '"Well, well—if it isn\'t my favorite honorary test-pilot! Come to brag about Cinder again, *Hawke*, or did you actually break something interesting?"\n\n' +
+            '"Well, well—if it isn\'t my favorite honorary test-pilot! Come to brag about Cinder again, *Halston*, or did you actually break something interesting?"\n\n' +
             'Hawke\'s ears go pink instantly as he rubs the back of his neck with a lopsided smile: "H-hey, Finch. Didn\'t break anything this time—honest. Actually... we ran into a problem on the road, and you\'re the smartest person I know."',
           actions: [
             {
@@ -4147,7 +4147,7 @@ export class BranwenHomeScene extends Phaser.Scene {
                   body:
                     'Hawke flashes his most rehearsed, overly eager grin: "Ahem—pay no mind to my eldest brother, Miss Branwen. A true front-line greatsword demands extraordinary balance, precision wristwork, and someone who appreciates fine craftsmanship! I\'ve felled highland beasts with a single clean arc, you know... and I\'d be honored to test whatever brilliant mod you\'re working on."\n\n' +
                     'Orion stifles a laugh behind his hand while Finch tilts her head, looking Hawke over with an amused, mildly intrigued spark in her eyes. Reaching into a velvet-lined tray, she holds out a gleaming brass sphere with a proud little flourish—clearly wanting to impress him right back.\n\n' +
-                    '"Hah—you talk almost as big as my brother, Hawke Llew! Still, a heavy two-handed greatsword *is* a neat balance problem. Here—take one of my Clockwork Flash Bombs! It\'ll come in handy on your adventures. Just open the Gadgets button in the battle menu whenever you\'re in a tight spot and toss it to dazzle your foes!"\n\n' +
+                    '"Hah—you talk almost as big as my brother, Halston! Still, a heavy two-handed greatsword *is* a neat balance problem. Here—take one of my Clockwork Flash Bombs! It\'ll come in handy on your adventures. Just open the Gadgets button in the battle menu whenever you\'re in a tight spot and toss it to dazzle your foes!"\n\n' +
                     'Hawke\'s face lights up as he carefully tucks it into his belt: "A genuine Finch Branwen original? I\'ll guard it with my life!"\n\n' +
                     '✦ Received Craftable Battle Gadget: +1 Clockwork Flash Bomb! (Use via the Gadgets button in battle!)',
                   actions: [
@@ -4226,7 +4226,7 @@ export class BranwenHomeScene extends Phaser.Scene {
         speakerTone: 'brent',
         body:
           'Finch flips a brass wrench in one hand and flashes Hawke a lively, amused grin.\n\n' +
-          '"Back already, Hawke Llew? Don\'t tell me you already used up that Flash Bomb—or did you just miss watching a real inventor work? Bring your blades over to my Tinkerer\'s Workbench whenever you\'ve got salvage to spare!"\n\n' +
+          '"Back already, Halston? Don\'t tell me you already used up that Flash Bomb—or did you just miss watching a real inventor work? Bring your blades over to my Tinkerer\'s Workbench whenever you\'ve got salvage to spare!"\n\n' +
           'Hawke straightens his collar with a slightly flustered smirk: "Purely tactical maintenance, Miss Branwen—though your company is certainly an upgrade over Pemberton\'s lectures."\n\n' +
           'Pemberton clears his throat dryly from the doorway while Orion chuckles.',
         actions: [

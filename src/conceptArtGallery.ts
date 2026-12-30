@@ -457,7 +457,7 @@ export const GALLERY_ARTWORKS: readonly GalleryArtwork[] = [
     title: 'Wyndham — Guardian Spirit of the South Kingdom',
     subtitle: 'Character Sheet • South Kingdom Guardian',
     caption:
-      'Ancient guardian spirit of the South Kingdom—though travelers often mistake him for a wolf, Wyndham is actually a fox, and everybody knows foxes are far cleverer than wolves.',
+      'Ancient guardian spirit of the South Kingdom—though travelers often mistake him for a wolf, Wyndham is actually a fox.',
     image: 'assets/concept-art/sheet-wyndham.jpg',
     lockedLabel: 'Sealed Character Sheet',
     lockedHint: 'Complete the game to unlock.',
@@ -1120,7 +1120,7 @@ export const GALLERY_ARTWORKS: readonly GalleryArtwork[] = [
     title: 'Pemberton’s Medallion — Memory Stirring',
     subtitle: 'Cutscene • Stronghold Depths',
     caption:
-      'A tarnished family medallion gleams in the dim light, stirring memories that refuse to stay buried.',
+      'A tarnished medallion gleams in the dim light, stirring memories that refuse to stay buried.',
     image: 'assets/backgrounds/cutscene_pemberton_medallion.jpg',
     lockedLabel: 'Sealed Story Illustration',
     lockedHint: 'Progress further into the story to unlock.',
@@ -1132,7 +1132,7 @@ export const GALLERY_ARTWORKS: readonly GalleryArtwork[] = [
     title: 'Pemberton’s Medallion — The Oath',
     subtitle: 'Cutscene • Stronghold Depths',
     caption:
-      'Gripping the family keepsake, Pemberton steels his resolve against the shadow hanging over House Llew.',
+      'Gripping the relic, Pemberton steels his resolve against the shadow now hanging over House Llew.',
     image: 'assets/backgrounds/cutscene_pemberton_medallion_part2.jpg',
     lockedLabel: 'Sealed Story Illustration',
     lockedHint: 'Progress further into the story to unlock.',
@@ -2062,7 +2062,7 @@ export const GUESTBOOK_ENTRIES: readonly GuestbookEntry[] = [
     role: 'Clockwork Inventor',
     portrait: 'assets/sprites/portrait_finch_branwen.png',
     signature: 'Finch',
-    note: 'Exhibit A: Hawke Llew insisting he was “not flustered, merely inspecting the ventilation.” Frame this and hang it over my workbench!',
+    note: 'Exhibit A: Halston Llew insisting he was “not flustered, merely inspecting the ventilation.” Frame this and hang it over my workbench!',
     artworkId: 'concept_finch_hawke',
   },
   {
@@ -2324,7 +2324,7 @@ export const GUESTBOOK_ENTRIES: readonly GuestbookEntry[] = [
     role: 'Clockwork Inventor',
     portrait: 'assets/sprites/portrait_finch_branwen.png',
     signature: 'Finch Branwen',
-    note: 'Best lab assistant I’ve ever recruited—once you get past the dramatic sighing! Hawke actually has steady hands for brass wiring when he isn’t pretending he’s too cool to hold a spanner.',
+    note: 'Best lab assistant I’ve ever recruited—once you get past the dramatic sighing! Halston actually has steady hands for brass wiring when he isn’t pretending he’s too cool to hold a spanner.',
     artworkId: 'cutscene_finch_hawke_workbench',
   },
   {
