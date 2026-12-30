@@ -7,7 +7,7 @@
 5. Click **New Server**  in bottom right corner  
 6. Click **Choose Folder**  
 7. Locate the extracted folder  
-8. Double-click to move inside the folder \- you should see the content folder listed  
+8. Double-click to move inside the folder \- you should see the content folders listed  
 9. Click **Select Folde**r  
 10. Click **Create Server** \- you should now see the server running  
 11. Click the name of the server  
