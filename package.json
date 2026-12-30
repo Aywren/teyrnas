@@ -1,0 +1,14 @@
+{
+  "name": "teyrnas-chronicles",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "eventemitter3": "^5.0.1",
+    "howler": "^2.2.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
