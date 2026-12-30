@@ -3230,7 +3230,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.enemyKind === 'sentinel_red') return charScale * 1.18;
     if (this.enemyKind === 'acolyte_red') return charScale * 1.18;
     if (this.enemyKind === 'wraith_red') return charScale * 1.14;
-    if (this.enemyKind === 'starwell_abomination') return charScale * 3.25;
+    if (this.enemyKind === 'starwell_abomination') return charScale * 2.85;
     if (this.enemyKind === 'cloister_warden') return charScale * 1.48;
     if (this.enemyKind === 'vigil_echoblade') return charScale * 1.38;
     if (this.enemyKind === 'tapestry_wisp') return charScale * 1.26;
@@ -3339,7 +3339,10 @@ export class BattleScene extends Phaser.Scene {
     this.mergedHawkeHome = this.finalBattleSixParty
       ? { x: w * 0.12, y: groundBrentY + 66 }
       : { x: w * 0.195, y: groundBrentY + 12 };
-    this.enemyHome = { x: w * (this.enemyKind === 'llew_trio' || this.enemyKind === 'wolf_pack' ? 0.72 : 0.72), y: groundEnemyY };
+    this.enemyHome =
+      this.enemyKind === 'starwell_abomination'
+        ? { x: w * 0.68, y: groundEnemyY + h * 0.045 }
+        : { x: w * (this.enemyKind === 'llew_trio' || this.enemyKind === 'wolf_pack' ? 0.72 : 0.72), y: groundEnemyY };
     this.orionExtraHome = { x: w * 0.81, y: groundEnemyY - 18 };
     this.hawkeExtraHome = { x: w * 0.63, y: groundEnemyY + 18 };
 
@@ -4395,6 +4398,70 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
+  private restoreActiveVigilBannerIfNeeded(): boolean {
+    if (this.exitingBattle || !this.scene.isActive() || !this.enemies[0]?.alive) return false;
+    if (this.enemyKind === 'ser_hadrian' && this.hadrianShieldStance) {
+      this.showWispRegenBanner(
+        '🛡 BLESSED STEEL STANCE',
+        'Ser Hadrian takes -30% from Basic hits & Ripostes!',
+        'Counter: Use any Skill, AoE, or Surge instead of a Basic Attack to break his stance (+25% DMG)!',
+        0
+      );
+      return true;
+    }
+    if (this.enemyKind === 'sister_linnet') {
+      const livingWisps = this.enemies.filter((u) => u.isMemoryWisp && u.alive && u.hp > 0).length;
+      if (livingWisps >= 2) {
+        this.showWispRegenBanner(
+          '🔔 SILVER CHOIR WARD ACTIVE',
+          `Sister Linnet takes -55% DMG & heals while ${livingWisps} Wisps sing!`,
+          `Counter: Defeat ${livingWisps - 1}+ Memory Wisps to silence the choir (+20% DMG to Linnet)!`,
+          0
+        );
+        return true;
+      }
+    }
+    if (this.enemyKind === 'younger_gray' && this.grayThreadStacks > 0) {
+      this.showWispRegenBanner(
+        `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3)`,
+        `Graham Greaves gains +${this.grayThreadStacks * 12}% ATK!`,
+        'Counter: Hit Graham with any Skill or Resolve Surge to snap a thread (+70 DMG)!',
+        0
+      );
+      return true;
+    }
+    if (this.enemyKind === 'younger_nick') {
+      if (this.nickActiveArcana === 'star' && this.nickIllusionActive) {
+        this.showWispRegenBanner(
+          '🃏 FATESPUN DRAW: XVII. THE STAR',
+          'Amber Mirage cloaks Niklas Fenn!',
+          'Counter: Basic attacks graze (-55%). Use any Skill, AoE, or Chain to shatter it (+15% DMG)!',
+          0
+        );
+        return true;
+      }
+      if (this.nickActiveArcana === 'wheel' && !this.nickWheelReversed) {
+        this.showWispRegenBanner(
+          '🃏 FATESPUN DRAW: X. WHEEL OF FORTUNE',
+          'Niklas turns the Wheel against the party!',
+          'Counter: Defend, Heal/Ward, or shatter a Memory Wisp to reverse it (+8 WP/SP & +15% Resolve)!',
+          0
+        );
+        return true;
+      }
+      if (this.nickActiveArcana === 'hermit' && !this.nickHermitExposed) {
+        this.showWispRegenBanner(
+          '🃏 FATESPUN DRAW: IX. THE HERMIT',
+          'Amber Candelabras ignite around the Wisps!',
+          'Counter: Break any Memory Wisp to snuff the wick (+10 WP/SP & expose Niklas to +20% DMG)!',
+          0
+        );
+        return true;
+      }
+    }
+    return false;
+  }
+
   private showWispRegenBanner(header: string, title: string, subtitle: string, durationMs = 4600): void {
     this.wispRegenSeq += 1;
     this.wispRegenBanner = {
@@ -4412,6 +4479,9 @@ export class BattleScene extends Phaser.Scene {
       this.wispRegenHideTimer = this.time.delayedCall(durationMs, () => {
         this.wispRegenHideTimer = null;
         if (this.wispRegenBanner) {
+          if (this.restoreActiveVigilBannerIfNeeded()) {
+            return;
+          }
           this.wispRegenBanner = null;
           if (!this.exitingBattle && this.scene.isActive()) {
             this.emitSnapshot();
@@ -9996,7 +10066,7 @@ export class BattleScene extends Phaser.Scene {
           this.grayRoundHits += 1;
           if (
             this.grayThreadStacks > 0 &&
-            (this.lastHeroActionKind === 'chain' || this.lastHeroActionKind === 'surge' || this.grayRoundHits >= 2)
+            (this.lastHeroActionKind === 'skill' || this.lastHeroActionKind === 'surge')
           ) {
             this.grayThreadStacks = Math.max(0, this.grayThreadStacks - 1);
             this.grayRoundHits = 0;
@@ -10006,13 +10076,13 @@ export class BattleScene extends Phaser.Scene {
               this.showWispRegenBanner(
                 `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3)`,
                 `Graham Greaves gains +${this.grayThreadStacks * 12}% ATK!`,
-                'Counter: Land 2+ hits in a round or use Chain/Surge to snap a thread (+70 DMG)!',
+                'Counter: Hit Graham with any Skill or Resolve Surge to snap a thread (+70 DMG)!',
                 0
               );
             }
             effectiveDmg += 70;
             this.spawnPopup(unit.home.x, unit.home.y - 172, `THREAD SNAPPED! +70 (${this.grayThreadStacks}/3)`, '#9db4ff');
-            this.enemyIntent = `🧵 GOLDEN LOOM (Threads: ${this.grayThreadStacks}/3) — Land 2+ hits or Chain/Surge to snap!`;
+            this.enemyIntent = `🧵 GOLDEN LOOM (Threads: ${this.grayThreadStacks}/3) — Use any Skill or Surge to snap!`;
           }
         }
       }
@@ -21483,11 +21553,11 @@ export class BattleScene extends Phaser.Scene {
         this.grayRoundHits = 0;
         this.grayThreadStacks = Math.min(3, this.grayThreadStacks + 1);
         this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 154, `🧵 GOLDEN THREAD (${this.grayThreadStacks}/3)`, '#9db4ff');
-        this.enemyIntent = `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3, +${this.grayThreadStacks * 12}% ATK) — Land 2+ hits or Chain/Surge to snap!`;
+        this.enemyIntent = `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3, +${this.grayThreadStacks * 12}% ATK) — Use any Skill or Surge to snap!`;
         this.showWispRegenBanner(
           `🧵 GOLDEN LOOM (${this.grayThreadStacks}/3)`,
           `Graham Greaves gains +${this.grayThreadStacks * 12}% ATK!`,
-          'Counter: Land 2+ hits in a round or use Chain/Surge to snap a thread (+70 DMG)!',
+          'Counter: Hit Graham with any Skill or Resolve Surge to snap a thread (+70 DMG)!',
           0
         );
         if (this.grayThreadStacks === 3) {

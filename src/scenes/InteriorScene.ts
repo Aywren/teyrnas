@@ -5062,7 +5062,7 @@ export class InteriorScene extends Phaser.Scene {
               'Garrick sneers and pats the stolen map smugly: "If highborn lords like you rode all this way begging for this chart, it *must* lead to some mighty important booty! I ain\'t handing it over—so run along home before I toss you off the pier!"',
             actions: [
               {
-                label: 'Step Back & Scheme with Your Brothers',
+                label: 'The brothers step back and scheme',
                 primary: true,
                 onClick: () => startCornerHuddleThenScheme(),
               },

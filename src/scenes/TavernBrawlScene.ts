@@ -567,7 +567,7 @@ export class TavernBrawlScene extends Phaser.Scene {
       facing: x > this.orion.x ? -1 : 1,
       state: 'walk',
       stateTimer: 0,
-      attackCooldown: Phaser.Math.FloatBetween(0.95, 1.75),
+      attackCooldown: Phaser.Math.FloatBetween(0.15, 0.45),
       hitApplied: false,
       hpBarBg,
       hpBarFill,
@@ -995,7 +995,7 @@ export class TavernBrawlScene extends Phaser.Scene {
         }
         if (e.stateTimer <= 0) {
           e.state = 'walk';
-          e.attackCooldown = e.isBoss ? Phaser.Math.FloatBetween(0.80, 1.25) : Phaser.Math.FloatBetween(0.85, 1.35);
+          e.attackCooldown = e.isBoss ? Phaser.Math.FloatBetween(0.45, 0.75) : Phaser.Math.FloatBetween(0.50, 0.85);
         }
       } else {
         e.attackCooldown = Math.max(0, e.attackCooldown - dt);
@@ -1058,10 +1058,10 @@ export class TavernBrawlScene extends Phaser.Scene {
           }
         }
 
-        const targetDistX = e.isBoss ? 105 : 88;
-        if (Math.abs(dx) <= targetDistX && Math.abs(dy) <= 32 && e.attackCooldown <= 0) {
+        const targetDistX = e.isBoss ? 105 : 92;
+        if (Math.abs(dx) <= targetDistX && Math.abs(dy) <= 44 && e.attackCooldown <= 0) {
           e.state = 'windup';
-          e.stateTimer = e.isBoss ? 0.40 : 0.32;
+          e.stateTimer = e.isBoss ? 0.34 : 0.24;
           e.sprite.setTint(0xffdfa8);
           this.time.delayedCall(220, () => {
             if (e.sprite.active) e.sprite.clearTint();

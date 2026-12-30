@@ -10538,8 +10538,12 @@ export class PrototypeRealmScene extends Phaser.Scene {
                 poiSparkleSub = null;
               }
 
-              // Gray's Seaward Stronghold & Central Chamber sealed door POIs are purely story points (no loot rewards)
-              if (this.realmId === 'gray_stronghold' || poi.id === 'cloister_central_sealed_door') {
+              // Gray's Seaward Stronghold, Hidden Ways 2, & Central Chamber sealed door POIs are purely story points (no loot rewards)
+              if (
+                this.realmId === 'gray_stronghold' ||
+                this.realmId === 'sunken_cloister_part2' ||
+                poi.id === 'cloister_central_sealed_door'
+              ) {
                 void gameStore.saveNow();
                 if (poi.id === 'stronghold_overlook_dais') {
                   this.openGraysDaisDialogue(resolvedSpeaker, resolvedPortrait, baseBody);
@@ -11195,7 +11199,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
                 speaker: isHearthguardBossWard
                   ? 'Sullivan • Sanctum Seal Locked'
                   : 'Brent & Path • Sanctum Seal Locked',
-                portrait: this.soloNick ? 'nick' : isHearthguardBossWard ? 'sullivan' : 'pemberton',
+                portrait: this.soloNick ? 'nick' : isHearthguardBossWard ? 'sullivan' : 'path',
                 body: isCloisterPart2
                   ? `An amber-violet ward surrounds the First Vigil guardian!\n\nSullivan inspects the unlit sigils: "We don't have to clear every echo in the halls—but all three **Oath Lanterns** must be kindled before the guardian will step onto the circle."\n\n✦ Oath Lanterns Lit: ${cloisterLock.lit}/3\n✦ Remaining Lanterns: ${cloisterLock.missing.join(', ')}`
                   : `A pale marble ward surrounds the First Vigil guardian!\n\nPath lowers his staff: "We don't have to fight every roaming echo—but all three **First Vigil Seals** in the side wings must be awakened before the trial opens."\n\n✦ First Vigil Seals Lit: ${cloisterLock.lit}/3\n✦ Remaining Seals: ${cloisterLock.missing.join(', ')}`,
@@ -12694,43 +12698,95 @@ export class PrototypeRealmScene extends Phaser.Scene {
       const sanctumExit = cfg.exits.find((ex) => ex.id === 'north_to_starwell_sanctum');
       if (sanctumExit) {
         const bx = sanctumExit.x;
-        const by = sanctumExit.y - 16;
-        const barrier = this.add.graphics().setDepth(by + 5);
-        barrier.lineStyle(3.5, 0xc898ff, 0.92);
-        barrier.strokeEllipse(bx, by, 148, 42);
-        barrier.fillStyle(0x6c38d8, 0.28);
-        barrier.fillEllipse(bx, by, 142, 36);
-        barrier.lineStyle(2, 0xfff2b2, 0.78);
-        barrier.strokeCircle(bx, by - 44, 24);
-        barrier.lineBetween(bx - 48, by, bx + 48, by);
-        this.tweens.add({
-          targets: barrier,
-          alpha: { from: 0.65, to: 1.0 },
-          duration: 1200,
-          yoyo: true,
-          repeat: -1,
-          ease: 'Sine.easeInOut',
-        });
+        const by = sanctumExit.y - 6;
+        if (this.textures.exists('secret_door_astral_seal')) {
+          this.add
+            .image(bx, by, 'secret_door_astral_seal')
+            .setOrigin(0.5, 1)
+            .setScale(0.84, 0.84)
+            .setDepth(by - 1);
+        }
+        if (this.textures.exists('soft_glow')) {
+          const astralGlow = this.add
+            .image(bx, by - 160, 'soft_glow')
+            .setTint(0xc8a4ff)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setScale(1.65, 2.05)
+            .setAlpha(0.32)
+            .setDepth(by + 2);
+          this.tweens.add({
+            targets: astralGlow,
+            alpha: { from: 0.2, to: 0.48 },
+            scaleX: { from: 1.55, to: 1.85 },
+            duration: 1750,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+          });
+        }
+        if (this.textures.exists('veiled_rune_ring')) {
+          const runeRing = this.add
+            .image(bx, by - 135, 'veiled_rune_ring')
+            .setTint(0xd8b8ff)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setScale(0.52)
+            .setAlpha(0.72)
+            .setDepth(by + 3);
+          this.tweens.add({
+            targets: runeRing,
+            angle: 360,
+            duration: 9500,
+            repeat: -1,
+            ease: 'Linear',
+          });
+        }
+        if (this.textures.exists('sparkle_star')) {
+          this.time.addEvent({
+            delay: 210,
+            loop: true,
+            callback: () => {
+              if (!this.scene.isActive('PrototypeRealmScene') || this.roomId !== 'starwell_east_hub') return;
+              const sx = bx + Phaser.Math.FloatBetween(-64, 64);
+              const sy = by - Phaser.Math.FloatBetween(24, 150);
+              const st = this.add
+                .image(sx, sy, 'sparkle_star')
+                .setTint(Math.random() < 0.5 ? 0xd8b8ff : 0xffe494)
+                .setBlendMode(Phaser.BlendModes.ADD)
+                .setScale(Phaser.Math.FloatBetween(0.18, 0.34))
+                .setAlpha(0.88)
+                .setDepth(by + 4);
+              this.tweens.add({
+                targets: st,
+                y: sy - Phaser.Math.FloatBetween(24, 54),
+                alpha: 0,
+                angle: 90,
+                duration: 1050,
+                ease: 'Sine.easeOut',
+                onComplete: () => st.destroy(),
+              });
+            },
+          });
+        }
       }
     }
 
-    // 2. Interactive Astral Resonance Pylons in NW & NE Observatories (custom crystal obelisks, no POI sparkles)
+    // 2. Interactive Astral Resonance Pylons in Failed Vessels (NW) & Shattered Oculus (NE)
     const pylonConfig =
-      this.roomId === 'starwell_nw_observatory'
+      this.roomId === 'starwell_nw_archive'
         ? {
             id: 'starwell_pylon_nw',
             beat: 'starwell_seal_nw_lit',
             x: Math.round(688 * (SCROLL_ROOM_W / ROOM_W)),
-            y: Math.round(335 * (SCROLL_ROOM_H / ROOM_H)),
-            wingName: 'Western Observatory',
+            y: Math.round(355 * (SCROLL_ROOM_H / ROOM_H)),
+            wingName: 'Hall of Failed Vessels',
           }
         : this.roomId === 'starwell_ne_observatory'
           ? {
               id: 'starwell_pylon_ne',
               beat: 'starwell_seal_ne_lit',
               x: Math.round(688 * (SCROLL_ROOM_W / ROOM_W)),
-              y: Math.round(335 * (SCROLL_ROOM_H / ROOM_H)),
-              wingName: 'Eastern Observatory',
+              y: Math.round(355 * (SCROLL_ROOM_H / ROOM_H)),
+              wingName: 'Shattered Oculus Vault',
             }
           : null;
 
@@ -12739,43 +12795,94 @@ export class PrototypeRealmScene extends Phaser.Scene {
     const { x: px, y: py, beat, wingName, id } = pylonConfig;
     const isLit = gameStore.seenStoryBeats.has(beat);
 
+    if (this.textures.exists('ground_shadow')) {
+      this.add.image(px, py - 2, 'ground_shadow').setScale(1.15, 0.72).setAlpha(0.45).setDepth(py - 3);
+    }
+
     const halo = this.add
-      .image(px, py - 24, 'soft_glow')
+      .image(px, py - 58, 'soft_glow')
       .setTint(isLit ? 0xffe494 : 0xa06eff)
       .setBlendMode(Phaser.BlendModes.ADD)
-      .setScale(isLit ? 1.75 : 1.2)
-      .setAlpha(isLit ? 0.52 : 0.34)
+      .setScale(isLit ? 1.85 : 1.25)
+      .setAlpha(isLit ? 0.54 : 0.34)
       .setDepth(py - 2);
 
-    const pylonGfx = this.add.graphics().setDepth(py);
-    const drawPylon = (lit: boolean) => {
-      pylonGfx.clear();
-      // Pedestal
-      pylonGfx.fillStyle(0x1f1933, 0.96);
-      pylonGfx.fillRoundedRect(px - 26, py - 14, 52, 20, 6);
-      pylonGfx.lineStyle(2, lit ? 0xffe494 : 0x8f72cc, 0.95);
-      pylonGfx.strokeRoundedRect(px - 26, py - 14, 52, 20, 6);
-      // Tall floating star-crystal
-      pylonGfx.fillStyle(lit ? 0x9ef6ff : 0x5c3aa8, 0.92);
-      pylonGfx.fillTriangle(px, py - 92, px - 18, py - 46, px + 18, py - 46);
-      pylonGfx.fillTriangle(px, py - 16, px - 18, py - 46, px + 18, py - 46);
-      pylonGfx.lineStyle(2.5, lit ? 0xfff5c0 : 0xc8a4ff, 1);
-      pylonGfx.strokeTriangle(px, py - 92, px - 18, py - 46, px + 18, py - 46);
-      pylonGfx.strokeTriangle(px, py - 16, px - 18, py - 46, px + 18, py - 46);
-      // Orbiting celestial ring
-      pylonGfx.lineStyle(2, lit ? 0xffe082 : 0x8a6cd6, lit ? 0.92 : 0.55);
-      pylonGfx.strokeEllipse(px, py - 48, 66, 22);
-    };
-    drawPylon(isLit);
+    const runeRing = this.textures.exists('veiled_rune_ring')
+      ? this.add
+          .image(px, py - 6, 'veiled_rune_ring')
+          .setTint(isLit ? 0xffe494 : 0xb894ff)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(0.48, 0.24)
+          .setAlpha(isLit ? 0.92 : 0.55)
+          .setDepth(py - 1)
+      : null;
+
+    let pillarSprite: Phaser.GameObjects.Image | null = null;
+    if (this.textures.exists('props_starwell_pillar')) {
+      pillarSprite = this.add
+        .image(px, py, 'props_starwell_pillar')
+        .setOrigin(0.5, 1)
+        .setScale(0.36)
+        .setTint(isLit ? 0xfff6d2 : 0xbba8e8)
+        .setDepth(py);
+    }
+
+    const starCrest = this.textures.exists('sparkle_star')
+      ? this.add
+          .image(px, py - 118, 'sparkle_star')
+          .setTint(isLit ? 0xffe896 : 0xc8a4ff)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setScale(isLit ? 0.48 : 0.3)
+          .setAlpha(isLit ? 0.96 : 0.65)
+          .setDepth(py + 2)
+      : null;
+
+    if (starCrest) {
+      this.tweens.add({
+        targets: starCrest,
+        angle: 360,
+        duration: 7500,
+        repeat: -1,
+        ease: 'Linear',
+      });
+    }
 
     this.tweens.add({
       targets: halo,
-      scale: { from: isLit ? 1.55 : 1.05, to: isLit ? 1.95 : 1.38 },
+      scale: { from: isLit ? 1.65 : 1.1, to: isLit ? 2.05 : 1.42 },
       duration: 1400,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
+
+    if (this.textures.exists('sparkle_star')) {
+      this.time.addEvent({
+        delay: 260,
+        loop: true,
+        callback: () => {
+          if (!this.scene.isActive('PrototypeRealmScene') || (this.roomId !== 'starwell_nw_archive' && this.roomId !== 'starwell_ne_observatory')) return;
+          const litNow = gameStore.seenStoryBeats.has(beat);
+          const sx = px + Phaser.Math.FloatBetween(-28, 28);
+          const sy = py - Phaser.Math.FloatBetween(32, 118);
+          const st = this.add
+            .image(sx, sy, 'sparkle_star')
+            .setTint(litNow ? 0xffe494 : 0xb894ff)
+            .setBlendMode(Phaser.BlendModes.ADD)
+            .setScale(Phaser.Math.FloatBetween(0.14, 0.28))
+            .setAlpha(litNow ? 0.9 : 0.55)
+            .setDepth(py + 3);
+          this.tweens.add({
+            targets: st,
+            y: sy - Phaser.Math.FloatBetween(22, 46),
+            alpha: 0,
+            duration: 950,
+            ease: 'Sine.easeOut',
+            onComplete: () => st.destroy(),
+          });
+        },
+      });
+    }
 
     this.interactives.push({
       id,
@@ -12792,8 +12899,10 @@ export class PrototypeRealmScene extends Phaser.Scene {
           return;
         }
         gameStore.seenStoryBeats.add(beat);
-        drawPylon(true);
-        halo.setTint(0xffe494).setScale(1.85).setAlpha(0.56);
+        pillarSprite?.setTint(0xfff6d2);
+        runeRing?.setTint(0xffe494).setAlpha(0.92);
+        starCrest?.setTint(0xffe896).setScale(0.48).setAlpha(0.96);
+        halo.setTint(0xffe494).setScale(1.95).setAlpha(0.58);
         this.spawnHealBurst(px, py - 44, 0xffe494);
         audioManager.playSfx('levelup');
         void gameStore.saveNow();
@@ -12870,7 +12979,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
         body:
           'Hawke reads an older, steadier carving along the silver basin rim: "\'Before the stars are weighed, let the traveler rest whole.\' At least whoever built this spring originally had some sense."',
       },
-      starwell_nw_observatory: {
+      starwell_nw_archive: {
         beat: 'starwell_llew_nw_masks_banter',
         speaker: 'Hawke & Pemberton • Cracked Ritual Masks',
         portrait: 'hawke',

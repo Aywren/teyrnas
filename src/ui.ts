@@ -3044,27 +3044,31 @@ export class UIController {
       (gameStore.activeSceneName.startsWith('PrototypeRealmScene:cloister2_') ||
         seen.has('stronghold_part2_cloister_unlocked'));
     if (inHiddenWayPart2) {
-      const p2Prog = getPrototypeRealmEnemyProgress('sunken_cloister_part2');
-      const p2NormalTotal = p2Prog.normalTotal;
-      const p2NormalCleared = p2Prog.normalDefeated;
-      const p2NormalRemaining = p2Prog.normalRemaining;
+      const p2LanternsLit =
+        (seen.has('cloister2_oath_lantern_1_lit') ? 1 : 0) +
+        (seen.has('cloister2_oath_lantern_2_lit') ? 1 : 0) +
+        (seen.has('cloister2_oath_lantern_3_lit') ? 1 : 0);
+      const p2LanternsRemaining = 3 - p2LanternsLit;
       const p2GrayDone =
         seen.has('cloister2_gray_defeated') || gameStore.defeatedSpawnIds.has('cloister2_boss_younger_gray');
       const p2NickDone =
         seen.has('cloister2_nick_defeated') || gameStore.defeatedSpawnIds.has('cloister2_boss_younger_nick');
       const p2BossesCleared = (p2GrayDone ? 1 : 0) + (p2NickDone ? 1 : 0);
       const p2BossesRemaining = 2 - p2BossesCleared;
-      const p2TotalRemaining = p2NormalRemaining + p2BossesRemaining;
 
       const p2HudObjective =
-        p2TotalRemaining > 0
-          ? `Clear Part 2: ${p2NormalRemaining} ${p2NormalRemaining === 1 ? 'Monster' : 'Monsters'} & ${p2BossesRemaining} ${p2BossesRemaining === 1 ? 'Boss' : 'Bosses'} remaining`
-          : 'Both Northern Seals claimed! Unlock the Central Chamber from the south threshold';
+        p2LanternsRemaining > 0
+          ? `Light Oath Lanterns: ${p2LanternsLit}/3 (${p2LanternsRemaining} left) • Bosses: ${p2BossesRemaining} remaining`
+          : p2BossesRemaining > 0
+            ? `Oath Lanterns Lit (3/3)! Defeat ${p2BossesRemaining} ${p2BossesRemaining === 1 ? 'Boss' : 'Bosses'} (${p2BossesCleared}/2)`
+            : 'Both Northern Seals claimed! Unlock the Central Chamber from the south threshold';
 
       const p2BadgeText =
-        p2TotalRemaining > 0
-          ? `${p2NormalRemaining} Enemies • ${p2BossesRemaining} Bosses`
-          : 'Central Chamber Unsealed';
+        p2LanternsRemaining > 0
+          ? `${p2LanternsLit}/3 Lanterns • ${p2BossesRemaining} Bosses`
+          : p2BossesRemaining > 0
+            ? `${p2BossesRemaining} ${p2BossesRemaining === 1 ? 'Boss' : 'Bosses'} Remaining`
+            : 'Central Chamber Unsealed';
 
       list.push({
         id: 'main',
@@ -3078,41 +3082,43 @@ export class UIController {
         extraCardClass: 'sullivan-warrant',
         descHtml:
           `<strong>Sullivan, Pemberton, and Lady Llew</strong> descend through the northern wing of <strong>The Hidden Way (Part 2)</strong>. ` +
-          `Clear the roaming Cloister enemies (<strong>${p2NormalCleared}/${p2NormalTotal}</strong> defeated, <strong>${p2NormalRemaining} remaining</strong>) ` +
-          `and defeat both Northern Echo bosses—<strong>Graham Greaves</strong> and <strong>Niklas Fenn</strong> (<strong>${p2BossesRemaining} remaining</strong>)—to unlock the <strong>Central Chamber</strong> from this side.`,
+          `Kindle all 3 <strong>Oath Lanterns</strong> (<strong>${p2LanternsLit}/3</strong> lit — Stronghold Descent, Northern Echo Gallery, and Southern Vigil Atrium) ` +
+          `to unlock and defeat both Northern Echo bosses—<strong>Graham Greaves</strong> and <strong>Niklas Fenn</strong> (<strong>${p2BossesRemaining} remaining</strong>)—and unseal the <strong>Central Chamber</strong>.`,
       });
     } else if (gameStore.isMergedStoryActive()) {
       const cloisterEntered =
         seen.has('cloister_hidden_way_entered') ||
         gameStore.activeSceneName.startsWith('PrototypeRealmScene:cloister_');
-      const cloisterProg = getPrototypeRealmEnemyProgress('sunken_cloister');
-      const cloisterNormalTotal = cloisterProg.normalTotal;
-      const cloisterNormalCleared = cloisterProg.normalDefeated;
-      const cloisterNormalRemaining = cloisterProg.normalRemaining;
+      const cloisterSealsLit =
+        (seen.has('cloister_seal_scriptorium_lit') ? 1 : 0) +
+        (seen.has('cloister_seal_west_reliquary_lit') ? 1 : 0) +
+        (seen.has('cloister_seal_east_choir_lit') ? 1 : 0);
+      const cloisterSealsRemaining = 3 - cloisterSealsLit;
       const cloisterHadrianDone =
         seen.has('cloister_hadrian_defeated') || gameStore.defeatedSpawnIds.has('cloister_boss_ser_hadrian');
       const cloisterLinnetDone =
         seen.has('cloister_linnet_defeated') || gameStore.defeatedSpawnIds.has('cloister_boss_sister_linnet');
       const cloisterBossesCleared = (cloisterHadrianDone ? 1 : 0) + (cloisterLinnetDone ? 1 : 0);
       const cloisterBossesRemaining = 2 - cloisterBossesCleared;
-      const totalRemaining = cloisterNormalRemaining + cloisterBossesRemaining;
 
       const hudObjective = cloisterEntered
-        ? cloisterNormalRemaining > 0
-          ? `Clear The Hidden Way: ${cloisterNormalRemaining} ${cloisterNormalRemaining === 1 ? 'Creature' : 'Creatures'} & Bosses: ${cloisterBossesRemaining} remaining`
+        ? cloisterSealsRemaining > 0
+          ? `Kindle First Vigil Seals: ${cloisterSealsLit}/3 (${cloisterSealsRemaining} left) • Bosses: ${cloisterBossesRemaining} remaining`
           : cloisterBossesRemaining > 0
-            ? `Clear The Hidden Way — Bosses: ${cloisterBossesRemaining} remaining (${cloisterBossesCleared}/2 defeated)`
+            ? `Vigil Seals Lit (3/3)! Defeat ${cloisterBossesRemaining} ${cloisterBossesRemaining === 1 ? 'Boss' : 'Bosses'} (${cloisterBossesCleared}/2)`
             : 'Both First Vigil Seals claimed! Approach the Central Chamber doors in the Atrium'
         : "Search around Gray's Seaward Stronghold for a secret entrance (Brent, Path, Orion & Hawke)";
 
       const badgeText = cloisterEntered
-        ? totalRemaining > 0
-          ? `${totalRemaining} ${totalRemaining === 1 ? 'Foe' : 'Foes'} Remaining`
-          : 'Central Chamber Unsealed'
+        ? cloisterSealsRemaining > 0
+          ? `${cloisterSealsLit}/3 Seals • ${cloisterBossesRemaining} Bosses`
+          : cloisterBossesRemaining > 0
+            ? `${cloisterBossesRemaining} ${cloisterBossesRemaining === 1 ? 'Boss' : 'Bosses'} Remaining`
+            : 'Central Chamber Unsealed'
         : 'United Party • 4 Heroes';
 
       const descHtml = cloisterEntered
-        ? `Beneath <strong>Gray's Seaward Stronghold</strong> lies <strong>The Sunken Cloister of Echoes (The Hidden Way)</strong>. Defeat all roaming Cloister creatures (<strong>${cloisterNormalCleared}/${cloisterNormalTotal}</strong> cleared) and both guardian bosses (<strong>Bosses: ${cloisterBossesRemaining} remaining</strong>) to claim both Vigil Seals and unseal the Central Chamber.`
+        ? `Beneath <strong>Gray's Seaward Stronghold</strong> lies <strong>The Sunken Cloister of Echoes (The Hidden Way)</strong>. Awaken all 3 <strong>First Vigil Seals</strong> (<strong>${cloisterSealsLit}/3</strong> lit — Entry Scriptorium, Western Vigil Reliquary, and Eastern Choir Alcove) to unseal and defeat both guardian bosses (<strong>Ser Hadrian</strong> & <strong>Sister Linnet</strong>, <strong>${cloisterBossesRemaining} remaining</strong>) and open the Central Chamber.`
         : 'United at last outside the unsealed gates of <strong>Gray\'s Seaward Stronghold</strong>, <strong>Brent, Path, Orion, and Hawke</strong> have joined forces as a four-man party! Rather than marching straight through the front doors into an ambush, search around the cliffs and perimeter of the Stronghold for a <strong>secret entrance</strong>.';
 
       list.push({
