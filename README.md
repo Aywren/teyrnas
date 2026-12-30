@@ -8,7 +8,7 @@
 6. Click **Choose Folder**  
 7. Locate the extracted folder  
 8. Double-click to move inside the folder \- you should see the content folders listed  
-9. Click **Select Folde**r  
+9. Click **Select Folder**  
 10. Click **Create Server** \- you should now see the server running  
 11. Click the name of the server  
 12. Click the server URL \- this will launch the game in a new browser window, ready to play
