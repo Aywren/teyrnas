@@ -60,13 +60,22 @@ export class RedStoryScene extends Phaser.Scene {
     this.cameras.main.setScroll(0, 0);
 
     // Golden fade-in from Nick's teleport
-    const goldEntry = this.add.rectangle(w * 0.5, h * 0.5, w, h, 0xffe48c, 1).setDepth(3000).setAlpha(1);
+    const goldEntry = this.add
+      .rectangle(w * 0.5, h * 0.5, w * 2, h * 2, 0xffe48c, 1)
+      .setScrollFactor(0)
+      .setDepth(3000)
+      .setAlpha(1);
     this.tweens.add({
       targets: goldEntry,
       alpha: 0,
       duration: 900,
       ease: 'Sine.easeOut',
-      onComplete: () => goldEntry.destroy(),
+      onComplete: () => {
+        if (goldEntry.active) goldEntry.destroy();
+      },
+    });
+    this.time.delayedCall(1000, () => {
+      if (goldEntry.active) goldEntry.destroy();
     });
 
     // Stronghold chamber where Lady Llew resided
@@ -736,9 +745,13 @@ export class RedStoryScene extends Phaser.Scene {
                                                                         gameStore.emitHudUpdate();
                                                                         void gameStore.saveNow();
                                                                         document.getElementById('overworld-hud')?.classList.remove('hidden');
-                                                                        this.scene.start('SouthernCoastScene', {
-                                                                          spawnPos: { x: 1240, y: 13360 },
-                                                                          facing: 'right',
+                                                                        this.scene.start('PrototypeRealmScene', {
+                                                                          realmId: 'gray_stronghold',
+                                                                          roomId: 'stronghold_lady_llew_quarters',
+                                                                          spawnX: 1024,
+                                                                          spawnY: 830,
+                                                                          facing: 'down',
+                                                                          returnPos: { x: 1240, y: 13360 },
                                                                         });
                                                                       }
                                                                     );
@@ -992,7 +1005,7 @@ export class RedStoryScene extends Phaser.Scene {
         {
           speaker: 'Pemberton Llew',
           portrait: 'pemberton',
-          body: 'Tension sharpens his voice into a clipped snap. "Yes, it was delightful! Honestly, Sullivan, we’re standing across from the man who tried to turn Teyrnas inside out and you’re playing tea critic?"',
+          body: 'Tension sharpens his voice into a clipped snap. "Yes, it was delightful! Honestly, Stellmere, we’re standing across from the man who tried to turn Teyrnas inside out and you’re playing tea critic?"',
         },
         {
           speaker: 'Sullivan',
@@ -1195,7 +1208,7 @@ export class RedStoryScene extends Phaser.Scene {
                         {
                           speaker: 'Pemberton Llew',
                           portrait: 'pemberton',
-                          body: 'Pemberton glances over at Sullivan with a steady nod. "Of course. ...You’re right. And I haven’t forgotten my oath to the Hearthguard, Sullivan. Nor that my strength is meant to be used in good faith."',
+                          body: 'Pemberton glances over at Sullivan with a steady nod. "Of course. ...You’re right. And I haven’t forgotten my oath to the Hearthguard, Stellmere. Nor that my strength is meant to be used in good faith."',
                         },
                         {
                           speaker: 'Morwen',

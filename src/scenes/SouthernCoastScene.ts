@@ -4948,7 +4948,41 @@ export class SouthernCoastScene extends Phaser.Scene {
           } as DialoguePayload);
           return;
         }
-        if (gameStore.isMergedStoryActive() || gameStore.isRedStoryActive()) {
+        if (gameStore.isRedStoryActive()) {
+          audioManager.playSfx('click');
+          gameEvents.emit('ui:show-dialogue', {
+            speaker: "Nick • Gray's Seaward Stronghold",
+            portrait: 'nick',
+            speakerTone: 'sullivan',
+            body:
+              'The heavy iron gates of Gray\'s Seaward Stronghold stand open above the surf.\n\n' +
+              'Nick glances toward the keep: "If we need to check on the others inside the stronghold before heading back to the Starwell, we can slip right through the front hall."',
+            actions: [
+              {
+                label: "Enter Gray's Seaward Stronghold",
+                primary: true,
+                onClick: () => {
+                  if (this.transitioning) return;
+                  this.transitioning = true;
+                  audioManager.playSfx('ward');
+                  gameEvents.emit('ui:close-dialogue');
+                  this.cameras.main.fadeOut(300, 12, 10, 18);
+                  this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+                    this.scene.start('PrototypeRealmScene', {
+                      realmId: 'gray_stronghold',
+                      roomId: 'stronghold_vestibule',
+                      returnPos: { x: gx + 190, y: gy + 115 },
+                      facing: 'up',
+                    });
+                  });
+                },
+              },
+              { label: 'Stay Outside', onClick: () => gameEvents.emit('ui:close-dialogue') },
+            ],
+          } as DialoguePayload);
+          return;
+        }
+        if (gameStore.isMergedStoryActive()) {
           audioManager.playSfx('click');
           gameEvents.emit('ui:show-dialogue', {
             speaker: "Hawke Llew • Gray's Seaward Stronghold",

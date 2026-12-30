@@ -1141,13 +1141,18 @@ export class FinalBattleScene extends Phaser.Scene {
 
         this.time.delayedCall(3000, () => {
           if (!this.scene.isActive('FinalBattleScene')) return;
-          // Step 17: Sullivan drops to starlight_sullivan_hurt_kneeling (scaled up slightly)
+          // Step 17: Sullivan drops to starlight_sullivan_hurt_kneeling
           if (this.textures.exists('starlight_sullivan_hurt_kneeling')) {
             sulSp.stop();
             sulSp.setTexture('starlight_sullivan_hurt_kneeling');
-            sulSp.setScale((152 * unitScale) / (sulSp.height || 640));
+            sulSp.setScale((124 * unitScale) / (sulSp.height || 640));
           }
           if (morwenGlow) morwenGlow.setTint(0xff7896);
+          if (this.textures.exists('morwen_half_ghost_stand_south')) {
+            morwenSp.setTexture('morwen_half_ghost_stand_south');
+            morwenSp.setAlpha(0.62);
+            morwenSp.setScale((112 * unitScale) / 256);
+          }
 
           this.showSequence(
             [
@@ -1212,9 +1217,9 @@ export class FinalBattleScene extends Phaser.Scene {
                 : this.textures.exists('npc_nick')
                   ? 'npc_nick'
                   : 'hurt_kneeling_nick_sprite';
-              const nickSp = placeHero(teleX - 36, teleY, nickTex, Math.round(130 * unitScale), false);
+              const nickSp = placeHero(teleX - 36, teleY, nickTex, Math.round(108 * unitScale), false);
               const ladyTex = this.textures.exists('lady_llew_front') ? 'lady_llew_front' : 'npc_lady_llew_walk';
-              const ladySp = placeHero(teleX + 46, teleY + 12, ladyTex, Math.round(126 * unitScale), false);
+              const ladySp = placeHero(teleX + 46, teleY + 12, ladyTex, Math.round(104 * unitScale), false);
 
               this.showSequence(
                 [
@@ -1356,7 +1361,7 @@ export class FinalBattleScene extends Phaser.Scene {
                       registerTalk('morwen', 'Morwen', morwenSp, [
                         {
                           speaker: 'Morwen',
-                          portrait: 'morwen',
+                          portrait: 'morwen_half_ghost',
                           body: '"The Starwell is crying out from beneath us, Brent. Please help Nick guide my father and Sullivan through the storm before the Veil unravels completely."',
                         },
                       ]);
@@ -1424,19 +1429,25 @@ export class FinalBattleScene extends Phaser.Scene {
                                       audioManager.playSfx('arcane_teleport');
                                       audioManager.playSfx('nick_arcana_burst');
                                       const goldLight = this.add
-                                        .rectangle(w * 0.5, h * 0.5, w, h, 0xffe48c, 1)
+                                        .rectangle(w * 0.5, h * 0.5, w * 2, h * 2, 0xffe48c, 1)
+                                        .setScrollFactor(0)
                                         .setDepth(2500)
                                         .setAlpha(0);
+                                      let startedRedStory = false;
+                                      const startRedStory = () => {
+                                        if (startedRedStory || !this.scene.isActive('FinalBattleScene')) return;
+                                        startedRedStory = true;
+                                        this.scene.start('RedStoryScene');
+                                      };
                                       this.tweens.add({
                                         targets: goldLight,
                                         alpha: 1,
                                         duration: 750,
                                         ease: 'Cubic.easeIn',
-                                        onComplete: () => {
-                                          if (!this.scene.isActive('FinalBattleScene')) return;
-                                          this.scene.start('RedStoryScene');
-                                        },
+                                        onComplete: startRedStory,
                                       });
+                                      this.time.delayedCall(900, startRedStory);
+                                      window.setTimeout(startRedStory, 1050);
                                     }
                                   );
                                 },

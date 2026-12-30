@@ -811,6 +811,7 @@ async function boot(): Promise<void> {
       game.scene.stop('FinalBattleScene');
       gameStore.setFinalBattleDebugLevel20();
       gameStore.prepareFinalBattleSixParty();
+      gameStore.restorePostFinalBattleMStoryParty();
       gameStore.seenStoryBeats.add('red_story_started');
       gameStore.seenStoryBeats.add('red_story_2_done');
       gameStore.seenStoryBeats.add('red_story_3_done');

@@ -814,7 +814,9 @@ function slotKey(slot: SaveSlotId): string {
   return `save_slot_${slot}`;
 }
 
-function encodeCellBitset(cells: ReadonlySet<number> | readonly number[], maxCells: number): string {
+function encodeCellBitset(cells: ReadonlySet<number> | readonly number[] | string | null | undefined, maxCells: number): string {
+  if (typeof cells === 'string') return cells;
+  if (!cells || typeof (cells as Iterable<number>)[Symbol.iterator] !== 'function') return '';
   const bytes = new Uint8Array(Math.ceil(maxCells / 8));
   let maxByteIdx = -1;
   for (const idx of cells) {
@@ -4775,7 +4777,7 @@ export class GameStateStore {
     return this.seenStoryBeats.has("red_story_started")
   }
   getCrimsonDuskRemainingSeconds() {
-    return this.isRedStoryActive()?Ks:this.crimsonDuskActive?Math.max(0,Math.ceil(CRIMSON_DUSK_DURATION_SECONDS-this.crimsonDuskTimer)):0
+    return this.isRedStoryActive()?CRIMSON_DUSK_DURATION_SECONDS:this.crimsonDuskActive?Math.max(0,Math.ceil(CRIMSON_DUSK_DURATION_SECONDS-this.crimsonDuskTimer)):0
   }
   isSullivanForcedVeiled() {
     return this.isLlewPartyActive()||this.isNickActiveInParty()?!1:!!(this.quest.sullivanJoined&&this.crimsonDuskActive)

@@ -119,6 +119,10 @@ function resolveAmbiguousSpeaker(def: SpeakerDef, ctx?: SpeakerDetectContext): D
 
   if (portrait === 'pemberton' && fp === 'pemberton_crimson') {
     portrait = 'pemberton_crimson';
+  } else if (portrait === 'morwen' && fp === 'morwen_half_ghost') {
+    portrait = 'morwen_half_ghost';
+  } else if (portrait === 'morwen' && fp === 'morwen_living') {
+    portrait = 'morwen_living';
   } else if ((portrait === 'edmund_ashworth' || portrait === 'gray') && fp === 'younger_gray') {
     portrait = 'younger_gray';
     speaker = 'Graham Greaves';

@@ -9962,11 +9962,15 @@ export class PrototypeRealmScene extends Phaser.Scene {
       registerExitInteractive(ex);
     };
 
-    for (const ex of cfg.exits) {
+    const isRedStronghold = this.realmId === 'gray_stronghold' && gameStore.isRedStoryActive();
+    const effectiveExits = this.getEffectiveExits(this.roomId, cfg);
+
+    for (const ex of effectiveExits) {
       if (this.roomId === 'cloister_central_chamber' && (this.reunionPostBattle || gameStore.sullivanStarlightUnlocked)) {
         continue;
       }
-      if (ex.requiresBeat && !gameStore.seenStoryBeats.has(ex.requiresBeat)) {
+      const bypassRedQuartersLock = isRedStronghold && ex.id === 'hallway_north_lady_llew_quarters';
+      if (ex.requiresBeat && !bypassRedQuartersLock && !gameStore.seenStoryBeats.has(ex.requiresBeat)) {
         if (ex.id === 'gallery_east_lady_llew_quarters') {
           continue;
         }
@@ -9991,6 +9995,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
         continue;
       }
       if (ex.requiresBeat && ex.id !== 'hallway_north_lady_llew_quarters') {
+        spawnUnsealedArchwayVisual(ex, false);
+      } else if (
+        isRedStronghold &&
+        (ex.id === 'overlook_east_hallway' ||
+          ex.id === 'overlook_west_blocked' ||
+          ex.id === 'hallway_east_overlook')
+      ) {
         spawnUnsealedArchwayVisual(ex, false);
       }
       const spawnBossArchWreath = (
@@ -10081,6 +10092,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
     }
 
     this.spawnStarwellPylonsAndBarrier(cfg);
+    this.spawnRedStoryQuartersGuests();
     this.maybeTriggerStarwellRoomBanter();
 
     // 2. Glowing Restorative Spring POI (restores HP, WP, and SP!)
@@ -10215,6 +10227,9 @@ export class PrototypeRealmScene extends Phaser.Scene {
     // 3. Interactive POIs (twinkling, gently pulsing sparkles + one-time loot + lore dialogue!)
     const poiList = cfg.pois ?? [];
     for (let poiIdx = 0; poiIdx < poiList.length; poiIdx++) {
+      if (this.realmId === 'gray_stronghold' && gameStore.isRedStoryActive()) {
+        continue;
+      }
       const poi = poiList[poiIdx];
       if (
         poi.id === 'cloister_central_sealed_door' &&
@@ -12399,6 +12414,268 @@ export class PrototypeRealmScene extends Phaser.Scene {
     this.glows.push({ sprite, baseAlpha: alpha, phase: Math.random() * Math.PI * 2 });
   }
 
+  private getEffectiveExits(roomId: PrototypeRealmRoomId, cfg: RealmRoomConfig): RealmExitDef[] {
+    const isRedStronghold = cfg.realmId === 'gray_stronghold' && gameStore.isRedStoryActive();
+    if (!isRedStronghold) return cfg.exits;
+    const exits: RealmExitDef[] = cfg.exits.map((ex) => {
+      if (roomId === 'stronghold_lady_llew_quarters' && ex.id === 'quarters_south_gallery') {
+        return {
+          ...ex,
+          label: 'Return South to the Grand Stronghold Hallway',
+          targetRoom: 'stronghold_grand_hallway',
+          spawnX: 3764,
+          spawnY: 560,
+          facing: 'down',
+        };
+      }
+      return ex;
+    });
+    if (roomId === 'stronghold_overlook') {
+      exits.push(
+        {
+          id: 'overlook_east_hallway',
+          x: 1710,
+          y: 650,
+          radius: 108,
+          label: 'Enter East into the Grand Stronghold Hallway',
+          targetRoom: 'stronghold_grand_hallway',
+          spawnX: 4320,
+          spawnY: 790,
+          facing: 'left',
+          glowTint: 0xd8c4ff,
+        },
+        {
+          id: 'overlook_west_blocked',
+          x: 340,
+          y: 650,
+          radius: 104,
+          label: 'Inspect Western Archway',
+          targetRoom: 'stronghold_overlook',
+          glowTint: 0xcfb4ff,
+        }
+      );
+    } else if (roomId === 'stronghold_grand_hallway') {
+      exits.push({
+        id: 'hallway_east_overlook',
+        x: 4410,
+        y: 790,
+        radius: 108,
+        label: 'Return East to Seaward Rotunda & Audience Chamber',
+        targetRoom: 'stronghold_overlook',
+        spawnX: 1520,
+        spawnY: 650,
+        facing: 'left',
+        glowTint: 0xffe4a8,
+      });
+    }
+    return exits;
+  }
+
+  private spawnRedStoryQuartersGuests(): void {
+    if (this.roomId !== 'stronghold_lady_llew_quarters' || !gameStore.isRedStoryActive()) return;
+    const { w: curW, h: curH } = this.getCurrentRoomSize();
+    const scaleMult = curW / ROOM_W;
+    const opaqueHeights: Record<string, number> = {
+      pemberton: 504,
+      orion: 485,
+      hawke: 438,
+      hawke_travel: 438,
+      lady_llew_front: 542,
+      npc_lady_llew_standing: 556,
+      npc_lady_llew_walk: 502,
+      sullivan_starlight_stand_south: 244,
+      transformed_gray_stand_east: 256,
+      morwen_half_ghost_stand_south: 256,
+      morwen: 256,
+    };
+
+    const addGuest = (
+      id: string,
+      rx: number,
+      ry: number,
+      texKey: string,
+      fallbackTex: string,
+      targetH: number,
+      flipX: boolean,
+      alpha: number,
+      glowTint: number | null,
+      label: string,
+      speaker: string,
+      portrait: PortraitId,
+      body: string
+    ) => {
+      const px = Math.round(curW * rx);
+      const py = Math.round(curH * ry);
+      const chosenTex = this.textures.exists(texKey) ? texKey : fallbackTex;
+      if (this.textures.exists('ground_shadow')) {
+        this.add
+          .image(px, py - 2, 'ground_shadow')
+          .setScale(0.75 * scaleMult, 0.48 * scaleMult)
+          .setAlpha(alpha < 1 ? 0.35 : 0.45)
+          .setDepth(py - 2);
+      }
+      if (glowTint !== null && this.textures.exists('soft_glow')) {
+        this.add
+          .image(px, py - 68, 'soft_glow')
+          .setDepth(py - 1)
+          .setBlendMode(Phaser.BlendModes.ADD)
+          .setTint(glowTint)
+          .setScale(1.1 * scaleMult)
+          .setAlpha(0.32);
+      }
+      if (this.textures.exists(chosenTex)) {
+        const sp = this.add
+          .sprite(px, py, chosenTex)
+          .setOrigin(0.5, 1)
+          .setFlipX(flipX)
+          .setAlpha(alpha)
+          .setDepth(py);
+        const hPx = opaqueHeights[chosenTex] ?? (sp.height || 256);
+        sp.setScale((targetH * scaleMult) / Math.max(1, hPx));
+      }
+      this.blockers.push({ x: px - 20, y: py - 22, w: 40, h: 24 });
+      this.interactives.push({
+        id,
+        x: px,
+        y: py - 12,
+        radius: 82,
+        label,
+        onInteract: () => {
+          audioManager.playSfx('click');
+          this.openDialogue({ speaker, portrait, body });
+        },
+      });
+    };
+
+    // Exact positions & sprites from the end of RedStoryScene:
+    // 1. Gray (transformed_gray_stand_east) at (0.30, 0.67)
+    addGuest(
+      'red_quarters_gray',
+      0.30,
+      0.67,
+      'transformed_gray_stand_east',
+      'npc_edmund_ashworth',
+      118,
+      false,
+      1,
+      null,
+      'Speak with Graham Greaves',
+      'Nick & Graham Greaves',
+      'transformed_gray',
+      'Gray stands apart near the writing desk with his arms folded, staring silently toward the embers as if the rest of the room were miles away.\n\n' +
+        'Nick narrows his eyes, stepping up beside him: "You\'re awfully quiet over here, Gray. Listen to me—you\'d best not be plotting anything at a time like this."\n\n' +
+        'Gray doesn\'t look up, his voice flat and unreadable: "I can\'t promise anything, Niklas."'
+    );
+
+    // 2. Pemberton (pemberton) at (0.73, 0.57)
+    addGuest(
+      'red_quarters_pemberton',
+      0.73,
+      0.57,
+      'pemberton',
+      'pemberton',
+      110,
+      false,
+      1,
+      null,
+      'Speak with Pemberton Llew',
+      'Pemberton Llew',
+      'pemberton',
+      'Pemberton holds a delicate porcelain teacup with impeccably steady fingers—though his knuckles are pale and his eyes flicker toward the dark pulse in his own wrist every few seconds.\n\n' +
+        '"Mother\'s bergamot blend is remarkably soothing," Pemberton says smoothly, taking a measured sip before letting out a quiet, tightly controlled breath. "I\'m quite alright, really. A little rest, a cup of tea, and... well. Whatever is happening to me, I refuse to fall apart in front of everyone."'
+    );
+
+    // 3. Hawke (hawke_travel) at (0.62, 0.61)
+    addGuest(
+      'red_quarters_hawke',
+      0.62,
+      0.61,
+      'hawke_travel',
+      'hawke',
+      105,
+      false,
+      1,
+      null,
+      'Speak with Hawke Llew',
+      'Hawke Llew',
+      'hawke',
+      'Hawke stands near his brothers with his arms crossed, glancing back toward Pemberton every few moments with an uncharacteristically grave frown.\n\n' +
+        '"Pemberton finally told us everything about what happened in the Starwell," Hawke mutters, rubbing the back of his neck. "I\'m still trying to wrap my head around what it means for him... but blood\'s blood. Whatever comes next, Orion and I aren\'t letting him face it alone."'
+    );
+
+    // 4. Orion (orion) at (0.77, 0.58)
+    addGuest(
+      'red_quarters_orion',
+      0.77,
+      0.58,
+      'orion',
+      'orion',
+      112,
+      false,
+      1,
+      null,
+      'Speak with Orion Llew',
+      'Orion Llew',
+      'orion',
+      'Orion stands broad-shouldered beside Pemberton, his war axe resting close at hand as he watches his brother quietly.\n\n' +
+        '"Never thought I\'d hear Pem admit he was scared of anything," Orion says low, his voice rough with loyalty. "Still trying to digest what he told us—none of this is fair to him. All I know is, if he needs someone to stand in front of him, I\'m not moving an inch."'
+    );
+
+    // 5. Lady Elenora Llew (lady_llew_front) at (0.68, 0.59)
+    addGuest(
+      'red_quarters_lady_llew',
+      0.68,
+      0.59,
+      'lady_llew_front',
+      'npc_lady_llew_standing',
+      104,
+      false,
+      1,
+      null,
+      'Speak with Lady Elenora Llew',
+      'Lady Elenora Llew',
+      'lady_llew',
+      'Lady Llew pours another steaming cup from the silver tea service with effortless aristocratic grace, her expression serene and completely unreadable.\n\n' +
+        '"Drink your tea, Pemberton, and keep your voice down," she murmurs smoothly, offering the party only a polite, guarded smile. "There are old debts and older truths between House Llew and this cliffside keep—but tonight is hardly the hour for digging up buried ledgers. Tend to the breach first; the rest can wait."'
+    );
+
+    // 6. Sullivan (sullivan_starlight_stand_south) at (0.49, 0.53)
+    addGuest(
+      'red_quarters_sullivan',
+      0.49,
+      0.53,
+      'sullivan_starlight_stand_south',
+      'sullivan',
+      112,
+      false,
+      1,
+      null,
+      'Speak with Sullivan',
+      'Sullivan',
+      'sullivan',
+      'Sullivan shifts restlessly near the center of the chamber, starlight sparking faintly along his fingertips before he clenches his fist.\n\n' +
+        '"I hate sitting cooped up in here while you\'re all heading back toward the Starwell!" Sullivan says, frustration plain in his voice. "If my strength weren\'t still tethered to stabilizing Pemberton\'s echo, I\'d be right out there beside Brent and Path—not pacing a carpet like a grounded fledgling."'
+    );
+
+    // 7. Morwen (morwen_half_ghost_stand_south) at (0.535, 0.53)
+    addGuest(
+      'red_quarters_morwen',
+      0.535,
+      0.53,
+      'morwen_half_ghost_stand_south',
+      'morwen',
+      102,
+      false,
+      0.56,
+      0xd8e8ff,
+      'Speak with Morwen',
+      'Morwen',
+      'morwen_half_ghost',
+      'Morwen keeps one eye on Gray across the room and the other on the Llew family, her translucent shoulders tight with quiet strain.\n\n' +
+        '"Putting my father and the Llews in the same locked parlor feels like striking flint over dry powder," Morwen whispers with a weary sigh. "Everyone\'s trying to be civil for Pemberton\'s sake, but the tension in here is thick enough to choke on. Please—hurry back from the Starwell before someone says something we can\'t take back."'
+    );
+  }
+
   private isStarwellSanctumUnlocked(): boolean {
     return (
       gameStore.seenStoryBeats.has('red_story_started') ||
@@ -13399,6 +13676,40 @@ export class PrototypeRealmScene extends Phaser.Scene {
 
   private triggerExit(ex: RealmExitDef): void {
     if (this.transitioning) return;
+    if (
+      this.roomId === 'stronghold_grand_hallway' &&
+      ex.id === 'hallway_west_cloister_part2' &&
+      gameStore.isRedStoryActive()
+    ) {
+      this.moveTarget = null;
+      this.pendingInteract = null;
+      this.moveMarker.setVisible(false);
+      audioManager.playSfx('click');
+      this.openDialogue({
+        speaker: 'Nick • Western Stairwell',
+        portrait: 'nick_revealed',
+        body:
+          'Nick steps ahead and holds up a hand at the top of the descending stairwell.\n\n' +
+          '"Hold on, lads—those stairs drop straight down into the **Hidden Ways** beneath the keep. There\'s nothing down there we need right now, and we shouldn\'t get sidetracked while the Starwell is tearing open."',
+      });
+      this.doorGraceExits.add(ex.id);
+      return;
+    }
+    if (this.roomId === 'stronghold_overlook' && ex.id === 'overlook_west_blocked') {
+      this.moveTarget = null;
+      this.pendingInteract = null;
+      this.moveMarker.setVisible(false);
+      audioManager.playSfx('click');
+      this.openDialogue({
+        speaker: 'Nick • Western Archway',
+        portrait: 'nick',
+        body:
+          'Nick glances down the shadowed western passage and shakes his head.\n\n' +
+          '"The guest chambers aren\'t in this direction—Gray keeps those down the eastern corridor. Let\'s try the other door."',
+      });
+      this.doorGraceExits.add(ex.id);
+      return;
+    }
     if (this.roomId === 'starwell_east_hub' && ex.id === 'north_to_starwell_sanctum' && !this.isStarwellSanctumUnlocked()) {
       this.moveTarget = null;
       this.pendingInteract = null;
@@ -13615,7 +13926,14 @@ export class PrototypeRealmScene extends Phaser.Scene {
   }
 
   private isInDoorArea(x: number, y: number): boolean {
-    if (this.roomId === 'cavern_sanctum' || this.roomId === 'hollow_entry') return false;
+    if (
+      this.roomId === 'cavern_sanctum' ||
+      this.roomId === 'hollow_entry' ||
+      this.roomId === 'stronghold_lady_llew_quarters' ||
+      this.roomId === 'stronghold_armory'
+    ) {
+      return false;
+    }
     const cfg = REALM_ROOMS[this.roomId];
     if (!cfg) return false;
     for (const ex of cfg.exits) {
@@ -13633,7 +13951,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
    * in Sagehollow Cavern, Briarwood Overgrown Hollow, or Gray's Seaward Stronghold so their sprite renders semi-transparently to convey depth.
    */
   private isBehindForegroundStructure(x: number, y: number): boolean {
-    if (this.roomId === 'cloister_central_chamber') return false;
+    if (
+      this.roomId === 'cloister_central_chamber' ||
+      this.roomId === 'stronghold_lady_llew_quarters' ||
+      this.roomId === 'stronghold_armory'
+    ) {
+      return false;
+    }
     const cfg = REALM_ROOMS[this.roomId];
     if (!cfg) return false;
     // Universal south doorframe occlusion across all dungeon rooms: fade party semi-transparent when passing under any south exit doorframe
@@ -13819,11 +14143,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
     running: boolean
   ): void {
     const scaleMult =
-      this.roomId === 'stronghold_grand_hallway' || this.roomId === 'stronghold_armory'
-        ? 1.62
-        : this.realmId === 'gray_stronghold'
-          ? 1.04
-          : 0.88;
+      this.roomId === 'stronghold_lady_llew_quarters' && gameStore.isRedStoryActive()
+        ? 1.54
+        : this.roomId === 'stronghold_grand_hallway' || this.roomId === 'stronghold_armory'
+          ? 1.62
+          : this.realmId === 'gray_stronghold'
+            ? 1.04
+            : 0.88;
     if (!this.soloNick && gameStore.sullivanStarlightUnlocked && this.roomId === 'cloister_central_chamber') {
       if (slot !== 'lead') {
         sprite.setVisible(false);
@@ -14175,7 +14501,12 @@ export class PrototypeRealmScene extends Phaser.Scene {
     }
 
     if (slot === 'third') {
-      const nickTargetH = 114;
+      const nickTargetH =
+        this.roomId === 'stronghold_lady_llew_quarters' && gameStore.isRedStoryActive()
+          ? 150
+          : this.roomId === 'stronghold_grand_hallway' || this.roomId === 'stronghold_armory'
+            ? 162
+            : 114;
       if (facing === 'left' || facing === 'right') {
         sprite.setFlipX(facing === 'left');
         if (moving) {
@@ -14526,7 +14857,8 @@ export class PrototypeRealmScene extends Phaser.Scene {
     }
 
     const isRunning = (Boolean(this.keys?.SHIFT?.isDown) || isGlobalShiftHeld()) || gpSprint;
-    const speed = isRunning ? 275 : 195;
+    const hallwaySpeedMult = this.roomId === 'stronghold_grand_hallway' ? 1.45 : 1.0;
+    const speed = (isRunning ? 275 : 195) * hallwaySpeedMult;
     const moving = Math.abs(vx) > 0.05 || Math.abs(vy) > 0.05;
 
     if (moving) {
@@ -14580,9 +14912,10 @@ export class PrototypeRealmScene extends Phaser.Scene {
       }
     }
 
-    // In Gray's Seaward Rotunda, stop the player at the left/right side doorways so Nick stays in the chamber
+    // In Gray's Seaward Rotunda, stop the player at the left/right side doorways in M Story so Nick stays in the chamber
     if (
       this.roomId === 'stronghold_overlook' &&
+      !gameStore.isRedStoryActive() &&
       !this.dialogueOpen &&
       !this.transitioning &&
       this.player.y >= 540 &&
@@ -14730,9 +15063,11 @@ export class PrototypeRealmScene extends Phaser.Scene {
     // Automatic doorway transition when walking into any connected doorway (no button press needed!)
     const roomCfg = REALM_ROOMS[this.roomId];
     if (roomCfg && !this.transitioning && !this.dialogueOpen) {
-      for (const ex of roomCfg.exits) {
+      const isRedStronghold = roomCfg.realmId === 'gray_stronghold' && gameStore.isRedStoryActive();
+      for (const ex of this.getEffectiveExits(this.roomId, roomCfg)) {
         if (this.roomId === 'cloister_central_chamber' && gameStore.sullivanStarlightUnlocked) continue;
-        if (ex.requiresBeat && !gameStore.seenStoryBeats.has(ex.requiresBeat)) continue;
+        const bypassRedQuartersLock = isRedStronghold && ex.id === 'hallway_north_lady_llew_quarters';
+        if (ex.requiresBeat && !bypassRedQuartersLock && !gameStore.seenStoryBeats.has(ex.requiresBeat)) continue;
         const distToExit = Phaser.Math.Distance.Between(this.player.x, this.player.y, ex.x, ex.y);
         const inDoorZone = distToExit <= 46 || this.isPointInExitDoorway(this.player.x, this.player.y, ex);
         if (this.doorGraceExits.has(ex.id)) {
@@ -19623,7 +19958,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
                         {
                           speaker: 'Path Dunning',
                           portrait: 'path',
-                          body: '"I might have dropped him in there, too, if Finch caught us and threatened to tattle!"',
+                          body: '"I might have dropped him in there, too, if Finch hadn’t caught us and threatened to tattle!"',
                         },
                         {
                           speaker: 'Nick',

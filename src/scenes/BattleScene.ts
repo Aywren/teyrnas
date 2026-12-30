@@ -3326,11 +3326,13 @@ export class BattleScene extends Phaser.Scene {
         : { x: w * (this.mergedStoryBattle ? 0.11 : this.sullivanInBattle ? 0.14 : 0.19), y: groundPathY };
     this.sullivanHome = this.finalBattleSixParty
       ? { x: w * 0.36, y: groundBrentY - 18 }
-      : this.soloNickReunion
-        ? { x: w * 0.24, y: groundSullivanY }
-        : pemAbsentLayout
-          ? { x: w * 0.19, y: groundSullivanY }
-          : { x: w * 0.245, y: groundSullivanY };
+      : this.starwellBreachBattle
+        ? { x: w * 0.44, y: groundBrentY + 12 }
+        : this.soloNickReunion
+          ? { x: w * 0.24, y: groundSullivanY }
+          : pemAbsentLayout
+            ? { x: w * 0.19, y: groundSullivanY }
+            : { x: w * 0.245, y: groundSullivanY };
     this.mergedOrionHome = this.finalBattleSixParty
       ? { x: w * 0.23, y: groundBrentY + 56 }
       : { x: w * 0.285, y: groundSullivanY - 6 };
