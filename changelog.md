@@ -1,6 +1,6 @@
-Ran check modified files today
+**December 31, 2026**
 
-Here are the full release notes for everything updated today (built into `dist/bundle.js`, ready to commit and push):
+Here are the full release notes:
 
 ### Story, Exploration & Cutscenes
 - **L Story → M Story Handoff** ([PrototypeRealmScene.ts](file:///c:/Users/Wren/Desktop/teyrnas-import/src/scenes/PrototypeRealmScene.ts), [SouthernCoastScene.ts](file:///c:/Users/Wren/Desktop/teyrnas-import/src/scenes/SouthernCoastScene.ts))
