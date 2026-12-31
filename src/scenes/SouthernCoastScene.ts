@@ -2950,6 +2950,48 @@ export class SouthernCoastScene extends Phaser.Scene {
                             onClick: () => {
                               audioManager.playSfx('click');
                               gameEvents.emit('ui:close-dialogue');
+                              if (gameStore.hasCompletedBStory()) {
+                                if (this.transitioning) return;
+                                this.transitioning = true;
+                                this.dialogueOpen = true;
+                                this.cameras.main.fadeOut(550, 0, 0, 0);
+                                this.cameras.main.once(
+                                  Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE,
+                                  () => {
+                                    if (!this.scene.isActive('SouthernCoastScene')) return;
+                                    const vw = this.scale.width || 1280;
+                                    const vh = this.scale.height || 720;
+                                    const blackout = this.add
+                                      .rectangle(vw * 0.5, vh * 0.5, vw + 120, vh + 120, 0x000000, 1)
+                                      .setOrigin(0.5)
+                                      .setScrollFactor(0)
+                                      .setDepth(50000);
+                                    gameEvents.emit('ui:show-meanwhile-card', {
+                                      heading: 'Currently',
+                                      subtitle: "Outside Gray's Seaward Stronghold",
+                                      portraits: ['brent', 'path', 'hawke', 'orion'],
+                                      body:
+                                        'Outside the cliffs of Gray\'s Seaward Stronghold, Brent, Path, Hawke, and Orion have shared everything they\'ve learned—from the cellar escape and the Memory Plague to Pemberton\'s capture and Nick\'s lone parley behind the gates.\n\n' +
+                                        'With everyone on the same page at last, the four of them stand ready to make a plan.',
+                                      buttonLabel: 'Continue',
+                                      onComplete: () => {
+                                        if (blackout.active) blackout.destroy();
+                                        if (!this.scene.isActive('SouthernCoastScene')) return;
+                                        gameStore.startMergedStory();
+                                        this.scene.restart({
+                                          spawnPos: {
+                                            x: SOUTHERN_COAST_QUEST_COORDS.grayStronghold.x + 860,
+                                            y: SOUTHERN_COAST_QUEST_COORDS.grayStronghold.y - 155,
+                                          },
+                                          facing: 'right',
+                                          mStoryStartCutscene: true,
+                                        });
+                                      },
+                                    });
+                                  }
+                                );
+                                return;
+                              }
                               gameEvents.emit('ui:show-toast', "Quest Updated: Head to Gray's Seaward Stronghold!");
                             },
                           },

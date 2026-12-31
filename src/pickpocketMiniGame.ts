@@ -54,8 +54,7 @@ export function openHawkePickpocketMiniGame(target: PickpocketTarget): void {
     'display:flex',
     'align-items:center',
     'justify-content:center',
-    'background:rgba(12, 9, 7, 0.72)',
-    'backdrop-filter:blur(3px)',
+    'background:rgba(12, 9, 7, 0.84)',
     'padding:16px',
     'font-family:MedievalSharp, Georgia, serif',
   ].join(';');
@@ -144,10 +143,12 @@ export function openHawkePickpocketMiniGame(target: PickpocketTarget): void {
   const needle = document.createElement('div');
   needle.style.cssText = [
     'position:absolute',
+    'left:0',
     'top:-2px',
     'bottom:-2px',
     'width:8px',
     'margin-left:-4px',
+    'will-change:transform',
     'border-radius:4px',
     'background:#fff8e6',
     'border:2px solid #7b1e1e',
@@ -330,7 +331,8 @@ export function openHawkePickpocketMiniGame(target: PickpocketTarget): void {
         pos = 0.04;
         dir = 1;
       }
-      needle.style.left = `${(pos * 100).toFixed(2)}%`;
+      const trackW = track.clientWidth || 492;
+      needle.style.transform = `translate3d(${(pos * trackW).toFixed(2)}px, 0, 0)`;
     }
     rafId = requestAnimationFrame(tick);
   };

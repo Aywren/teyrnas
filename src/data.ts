@@ -174,8 +174,8 @@ export const BRENT_BANTER = {
     'Consecrated violet-amber fire erupts from the rune circle: "Let\'s see how a wraith handles a true Banishing Ward!"',
   ],
   resolve_surge: [
-    'Brent\'s eyes blaze with golden resolve as his crimson coat whips wide: "CRIMSON WARD FLURRY—watch a true Hunter shine!"',
-    'A halo of amber wards ignites along Brent\'s silver rapier: "My resolve won\'t falter—CRIMSON WARD FLURRY!"',
+    'Brent\'s eyes blaze with golden resolve as his coat whips wide: "GOLDEN WARD FLURRY—watch a true Hunter shine!"',
+    'A halo of amber wards ignites along Brent\'s silver rapier: "My resolve won\'t falter—GOLDEN WARD FLURRY!"',
   ],
 };
 
@@ -4074,9 +4074,9 @@ export const ENEMY_TEMPLATES: Record<EnemyKind, EnemyTemplate> = {
     kind: 'starwell_abomination',
     name: 'The Unmade Vessel',
     subtitle: 'Boss • Lv. 20 Botched-Ritual Abomination',
-    maxHp: 960,
+    maxHp: 1280,
     atk: 75,
-    def: 62,
+    def: 66,
     xpReward: 880,
     coinReward: 540,
     attackName: 'Star-Starved Claw Rend',
@@ -8504,10 +8504,11 @@ export const LLEW_SKILL_UPGRADES: Record<LlewSkillId, LlewSkillTierDefinition[]>
       costAmount: 8,
       evadeBonusPct: 14,
       dmgReducePct: 16,
+      reflectPct: 35,
       durationTurns: 3,
-      summary: '8 WP • 3t: +14% evade & -16% foe dmg',
+      summary: '8 WP • 3t: +14% evade, -16% dmg & 35% reflect',
       description:
-        'Non-magical street-smart tactic: Hawke boots a blinding spray of gravel and dust into the foe\'s eyes, boosting party evasion (+14%) and cutting enemy damage (-16%) for 3 rounds.',
+        'Non-magical street-smart tactic: Hawke boots a blinding spray of gravel and dust into the foe\'s eyes, boosting party evasion (+14%), cutting enemy damage (-16%), and reflecting 35% of hit damage back for 3 rounds.',
     },
     {
       skillId: 'llew_hawke_grit',
@@ -8522,10 +8523,11 @@ export const LLEW_SKILL_UPGRADES: Record<LlewSkillId, LlewSkillTierDefinition[]>
       costAmount: 11,
       evadeBonusPct: 19,
       dmgReducePct: 22,
+      reflectPct: 50,
       durationTurns: 3,
-      summary: '11 WP • 3t: +19% evade & -22% foe dmg',
+      summary: '11 WP • 3t: +19% evade, -22% dmg & 50% reflect',
       description:
-        'A sharper boot-flick and greatsword dust-fan shroud the line, granting +19% party evasion and -22% incoming damage for 3 rounds.',
+        'A sharper boot-flick and greatsword dust-fan shroud the line, granting +19% party evasion, -22% incoming damage, and 50% counter-reflect for 3 rounds.',
     },
     {
       skillId: 'llew_hawke_grit',
@@ -8540,10 +8542,11 @@ export const LLEW_SKILL_UPGRADES: Record<LlewSkillId, LlewSkillTierDefinition[]>
       costAmount: 14,
       evadeBonusPct: 24,
       dmgReducePct: 28,
+      reflectPct: 65,
       durationTurns: 3,
-      summary: '14 WP • 3t: +24% evade & -28% foe dmg',
+      summary: '14 WP • 3t: +24% evade, -28% dmg & 65% reflect',
       description:
-        'Hawke whips up a stinging squall of road grit that throws foes off balance, granting +24% party evasion and -28% incoming damage for 3 rounds.',
+        'Hawke whips up a stinging squall of road grit that throws foes off balance, granting +24% party evasion, -28% incoming damage, and 65% counter-reflect for 3 rounds.',
     },
     {
       skillId: 'llew_hawke_grit',
@@ -8558,10 +8561,11 @@ export const LLEW_SKILL_UPGRADES: Record<LlewSkillId, LlewSkillTierDefinition[]>
       costAmount: 18,
       evadeBonusPct: 30,
       dmgReducePct: 34,
+      reflectPct: 80,
       durationTurns: 3,
-      summary: '18 WP • 3t: +30% evade & -34% foe dmg',
+      summary: '18 WP • 3t: +30% evade, -34% dmg & 80% reflect',
       description:
-        'Masterwork dirty-fighting brilliance: a choking cyclone of gravel and steel glare grants +30% party evasion and -34% incoming damage for 3 rounds.',
+        'Masterwork dirty-fighting brilliance: a choking cyclone of gravel and steel glare grants +30% party evasion, -34% incoming damage, and 80% counter-reflect for 3 rounds.',
     },
   ],
 };
@@ -8596,11 +8600,11 @@ export const PATH_HOLY_SPELLS: PathHolySpellDefinition[] = [
   {
     id: 'astral_cataclysm',
     name: 'Astral Cataclysm',
-    mpCost: 34,
+    mpCost: 42,
     unlockLevel: 10,
     unlockSpellbookId: 'spellbook_astral_cataclysm',
     nonHoly: true,
-    summary: '34 WP • Starfall barrage (pierces 56% DEF, hits all)',
+    summary: '42 WP • Starfall barrage (pierces 56% DEF, hits all)',
     description:
       'Calls down a devastating cascade of sapphire-gold starlight meteors effective against EVERY foe type, piercing 56% DEF and striking all living enemies. Unlocked at Path Lv. 10 (or via the Grimoire of the Astral Tide for +15% bonus power).',
   },
@@ -8734,10 +8738,10 @@ export const RESOLVE_SURGE_INFO: Record<
   { name: string; shortSub: string; description: string }
 > = {
   brent: {
-    name: 'Crimson Ward Flurry',
+    name: 'Golden Ward Flurry',
     shortSub: '3-hit crit flurry + 2t Ember Ward',
     description:
-      'Unleashes a swift 3-hit crimson-and-gold rapier flurry (never misses, piercing DEF, guaranteed final crit) and automatically inscribes a 2-turn Ember Ward (-35% foe dmg, ~10% ember return).',
+      'Unleashes a swift 3-hit golden-amber rapier flurry (never misses, piercing DEF, guaranteed final crit) and automatically inscribes a 2-turn Ember Ward (-35% foe dmg, ~10% ember return).',
   },
   path: {
     name: 'Sanctuary of Dawn',
@@ -8808,7 +8812,7 @@ export const MINI_CRYPT_SPELLBOOKS: SpellbookDefinition[] = [
     id: 'spellbook_astral_cataclysm',
     title: 'Grimoire of the Astral Tide',
     cryptId: 'tidal_beacon',
-    blessingSummary: '+8 Max WP (Party), +8 Heal Power (Path), unlocks Path\'s ultimate all-purpose spell: Astral Cataclysm (24 WP)',
+    blessingSummary: '+8 Max WP (Party), +8 Heal Power (Path), unlocks Path\'s ultimate all-purpose spell: Astral Cataclysm (42 WP)',
     excerpt:
       'A star-chart grimoire sealed inside Stormwatch Sea-Keep\'s inner vault. Its celestial diagrams weave ocean tides and starfall into Astral Cataclysm—a pure, all-purpose torrent of starlight that shatters any foe regardless of nature.',
     maxMpBonus: 8,
@@ -10816,17 +10820,18 @@ export const EQUIPMENT_ITEMS: EquipmentItemDefinition[] = [
     slot: 'trinket',
     allowedMembers: ['brent', 'path', 'sullivan', 'pemberton', 'orion', 'hawke'],
     isLegendary: true,
-    atkBonus: 14,
-    defBonus: 8,
-    speedBonus: 9,
-    maxHpBonus: 32,
-    resolveGainPct: 22,
+    atkBonus: 18,
+    defBonus: 12,
+    speedBonus: 11,
+    maxHpBonus: 54,
+    maxMpBonus: 20,
+    resolveGainPct: 24,
     legendaryEffect: 'starlight_edge',
     legendaryEffectLabel: 'Starlight Precision',
     legendaryEffectSummary: 'Grants +18% bonus critical hit chance on attacks and combat skills.',
     sellValue: 460,
     description:
-      '★ LEGENDARY • A silver-filigree brooch inset with a shard of First Vigil starlight that sharpens every strike (+14 ATK, +8 DEF, +9 SPD, +32 Max HP, +22% Resolve • +18% Crit Chance).',
+      '★ LEGENDARY • A silver-filigree brooch inset with a shard of First Vigil starlight that sharpens every strike (+18 ATK, +12 DEF, +11 SPD, +54 Max HP, +20 Max WP, +24% Resolve • +18% Crit Chance).',
   },
   {
     id: 'memory_aegis_crest',
@@ -10834,18 +10839,18 @@ export const EQUIPMENT_ITEMS: EquipmentItemDefinition[] = [
     slot: 'trinket',
     allowedMembers: ['brent', 'path', 'sullivan', 'pemberton', 'orion', 'hawke'],
     isLegendary: true,
-    atkBonus: 10,
-    defBonus: 14,
-    speedBonus: 6,
-    maxHpBonus: 48,
-    maxMpBonus: 20,
-    resolveGainPct: 20,
+    atkBonus: 14,
+    defBonus: 18,
+    speedBonus: 8,
+    maxHpBonus: 68,
+    maxMpBonus: 26,
+    resolveGainPct: 22,
     legendaryEffect: 'vigil_fervor',
     legendaryEffectLabel: 'First Vigil Bulwark',
     legendaryEffectSummary: 'Bearer begins every battle with +25% bonus Resolve and stalwart First Vigil defense.',
     sellValue: 480,
     description:
-      '★ LEGENDARY • A gilded shield-crest of the First Vigil recovered from the Western Vigil Reliquary, bolstering guard and battle spirit alike (+10 ATK, +14 DEF, +6 SPD, +48 Max HP, +20 Max WP, +20% Resolve • Starts battle with +25% Resolve).',
+      '★ LEGENDARY • A gilded shield-crest of the First Vigil recovered from the Western Vigil Reliquary, bolstering guard and battle spirit alike (+14 ATK, +18 DEF, +8 SPD, +68 Max HP, +26 Max WP, +22% Resolve • Starts battle with +25% Resolve).',
   },
   {
     id: 'memory_unbroken_locket',

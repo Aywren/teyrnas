@@ -4139,7 +4139,8 @@ export class BattleScene extends Phaser.Scene {
           this.showWispRegenBanner(
             '✦ FIRST VIGIL ECHO BROKEN! ✦',
             `${this.enemyTemplate.name} has fallen — Memory Wisps can no longer regenerate!`,
-            `Finish off the remaining ${wispsLeft} Memory ${wispsLeft === 1 ? 'Wisp' : 'Wisps'} to claim victory.`
+            `Finish off the remaining ${wispsLeft} Memory ${wispsLeft === 1 ? 'Wisp' : 'Wisps'} to claim victory.`,
+            0
           );
         } else {
           this.clearWispRegenBanner();
@@ -4165,6 +4166,7 @@ export class BattleScene extends Phaser.Scene {
       }
     }
     if (this.enemyKind === 'starwell_abomination' && unit.index === 0) {
+      this.clearWispRegenBanner();
       this.bossHeavyCharged = false;
       this.bossWindUpDesperation = false;
       for (const shard of this.enemies) {
@@ -4403,8 +4405,8 @@ export class BattleScene extends Phaser.Scene {
     if (this.enemyKind === 'ser_hadrian' && this.hadrianShieldStance) {
       this.showWispRegenBanner(
         '🛡 BLESSED STEEL STANCE',
-        'Ser Hadrian takes -30% from Basic hits & Ripostes!',
-        'Counter: Use any Skill, AoE, or Surge instead of a Basic Attack to break his stance (+25% DMG)!',
+        'Ser Hadrian takes -30% from normal hits & Ripostes!',
+        'Counter: Use a Brotherhood Chain, Resolve Surge, or Ward to break his stance (+25% DMG)!',
         0
       );
       return true;
@@ -4435,7 +4437,7 @@ export class BattleScene extends Phaser.Scene {
         this.showWispRegenBanner(
           '🃏 FATESPUN DRAW: XVII. THE STAR',
           'Amber Mirage cloaks Niklas Fenn!',
-          'Counter: Basic attacks graze (-55%). Use any Skill, AoE, or Chain to shatter it (+15% DMG)!',
+          'Counter: Single-target hits graze (-55%). Use any AoE or Resolve Surge to shatter it (+15% DMG)!',
           0
         );
         return true;
@@ -4454,6 +4456,28 @@ export class BattleScene extends Phaser.Scene {
           '🃏 FATESPUN DRAW: IX. THE HERMIT',
           'Amber Candelabras ignite around the Wisps!',
           'Counter: Break any Memory Wisp to snuff the wick (+10 WP/SP & expose Niklas to +20% DMG)!',
+          0
+        );
+        return true;
+      }
+    }
+    if (this.enemyKind === 'starwell_abomination') {
+      if (this.bossHeavyCharged) {
+        const prof = this.bossWindUpProfile ?? getBossWindUpProfile(this.enemyKind, this.enemyTemplate.specialName);
+        const moveName = prof.moveName || this.enemyTemplate.specialName;
+        this.showWispRegenBanner(
+          '⚠ ASTRAL COUNTER ACTIVE ⚠',
+          `Charging ${moveName}!`,
+          'Brotherhood Chains trigger Astral Counter (-HP & -6 WP/SP). Interrupt with Resolve Surge or Defend!',
+          0
+        );
+        return true;
+      }
+      if (this.enemies.some((u) => u.index > 0 && u.alive && u.hp > 0)) {
+        this.showWispRegenBanner(
+          '✦ PHASE II: UNBOUND HUNGER ✦',
+          '2 Astral Shards Tethered (-80% Boss DMG)!',
+          'Shatter both Shards first! Brotherhood Chains trigger Tether Backlash while Shards live!',
           0
         );
         return true;
@@ -6704,6 +6728,7 @@ export class BattleScene extends Phaser.Scene {
     const turns = spec.durationTurns ?? 3;
     const evadePct = spec.evadeBonusPct ?? 14;
     const dmgReducePct = spec.dmgReducePct ?? 16;
+    const reflectPct = spec.reflectPct ?? 35;
 
     this.gritTurns = turns;
     this.gritRank = spec.rank;
@@ -6735,7 +6760,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.logText = `Hawke boots a blinding spray of road gravel across the line with ${spec.title}: "Who needs fancy spells? Try swinging through dust in your eyes!"`;
-    this.damageLogText = `${spec.title} shrouds the party (+${evadePct}% evasion & -${dmgReducePct}% foe damage for ${turns} rounds)!`;
+    this.damageLogText = `${spec.title} shrouds the party (+${evadePct}% evasion, -${dmgReducePct}% foe damage & ${reflectPct}% counter-reflect for ${turns} rounds)!`;
 
     this.gainResolve('sullivan', 20);
     this.emitSnapshot();
@@ -8816,7 +8841,7 @@ export class BattleScene extends Phaser.Scene {
     if (actor === 'brent') {
       if (cmd === 'resolve_surge') {
         if ((gameStore.resolve.brent ?? 0) < 100) {
-          this.logText = `Brent's Resolve is ${gameStore.resolve.brent ?? 0}% (needs 100% for Crimson Ward Flurry).`;
+          this.logText = `Brent's Resolve is ${gameStore.resolve.brent ?? 0}% (needs 100% for Golden Ward Flurry).`;
           this.emitSnapshot();
           return;
         }
@@ -9926,7 +9951,7 @@ export class BattleScene extends Phaser.Scene {
     return Phaser.Math.Clamp(chance, 0.015, maxCap);
   }
 
-  private dealDamageToEnemy(amount: number, targetIndex?: number): number {
+  private dealDamageToEnemy(amount: number, targetIndex?: number, isWardReflect = false, isAoE = false): number {
     let working = Number.isFinite(amount) ? amount : 0;
     if (this.finalBattleSixParty && !this.finalBattlePhase2Started && working > 0) {
       // Phase 1 mirror gauntlet: greatly reduce party damage so all Eclipsed transformations play out
@@ -10009,10 +10034,20 @@ export class BattleScene extends Phaser.Scene {
       if (hasStarwellTether && effectiveDmg > 0) {
         effectiveDmg = Math.max(1, Math.round(effectiveDmg * 0.2));
         this.spawnPopup(unit.home.x, unit.home.y - 165, 'ASTRAL TETHER (-80%)', '#d4a6ff');
+      } else if (
+        this.enemyKind === 'starwell_abomination' &&
+        !this.starwellBossPhase2 &&
+        unit.index === 0 &&
+        this.lastHeroActionKind === 'chain' &&
+        effectiveDmg > 0 &&
+        !isWardReflect
+      ) {
+        effectiveDmg = Math.max(1, Math.round(effectiveDmg * 0.55));
+        this.spawnPopup(unit.home.x, unit.home.y - 165, 'PORCELAIN SHELL (-45% CHAIN)', '#c8b4ff');
       }
-      if (unit.index === 0 && effectiveDmg > 0) {
+      if (unit.index === 0 && effectiveDmg > 0 && !isWardReflect) {
         if (this.enemyKind === 'ser_hadrian' && this.hadrianShieldStance) {
-          if (this.lastHeroActionKind === 'basic') {
+          if (this.lastHeroActionKind !== 'chain' && this.lastHeroActionKind !== 'surge') {
             effectiveDmg = Math.max(1, Math.round(effectiveDmg * 0.7));
             this.spawnPopup(unit.home.x, unit.home.y - 168, 'BLESSED STEEL (-30%)', '#ffe08a');
             const actorKey = this.lastHeroActor;
@@ -10044,10 +10079,12 @@ export class BattleScene extends Phaser.Scene {
             this.spawnPopup(unit.home.x, unit.home.y - 168, 'WICK SNUFFED! +20%', '#ffd993');
           }
           if (this.nickIllusionActive) {
-            if (this.lastHeroActionKind === 'basic' && Math.random() < 0.45) {
-              effectiveDmg = Math.max(1, Math.round(effectiveDmg * 0.45));
-              this.spawnPopup(unit.home.x, unit.home.y - 168, 'XVII. THE STAR: GRAZE (-55%)', '#ffa438');
-            } else if (this.lastHeroActionKind !== 'basic') {
+            if (!isAoE && this.lastHeroActionKind !== 'surge') {
+              if (Math.random() < 0.45) {
+                effectiveDmg = Math.max(1, Math.round(effectiveDmg * 0.45));
+                this.spawnPopup(unit.home.x, unit.home.y - 168, 'XVII. THE STAR: GRAZE (-55%)', '#ffa438');
+              }
+            } else {
               this.nickIllusionActive = false;
               this.nickActiveArcana = 'none';
               this.clearWispRegenBanner();
@@ -10100,7 +10137,7 @@ export class BattleScene extends Phaser.Scene {
       if (isFinalGrahamThreshold) {
         this.finalBattlePhase2ThresholdReached = true;
       }
-      const starwellPhase2Floor = Math.floor(unit.maxHp * 0.55);
+      const starwellPhase2Floor = Math.floor(unit.maxHp * 0.65);
       const hitStarwellPhase2Cap =
         this.enemyKind === 'starwell_abomination' &&
         !this.starwellBossPhase2 &&
@@ -10271,7 +10308,7 @@ export class BattleScene extends Phaser.Scene {
       if (isPart1WispAoeDamp) {
         this.spawnPopup(unit.home.x, unit.home.y - 165, 'AoE DAMPENED (-55%)', '#d8a8ff');
       }
-      const actual = this.dealDamageToEnemy(unitRawAmount, unit.index);
+      const actual = this.dealDamageToEnemy(unitRawAmount, unit.index, false, true);
       totalActual += actual;
       if (options?.flashColor !== undefined && unit.sprite.active) {
         this.flashSprite(unit.sprite, options.flashColor);
@@ -10389,6 +10426,10 @@ export class BattleScene extends Phaser.Scene {
     this.bossWindUpCooldown = 3;
     this.bossStaggeredTurns = 1;
     this.enemyIntent = '💫 Staggered! (+25% DMG taken • Loses next turn!)';
+    if (this.enemyKind === 'starwell_abomination') {
+      this.clearWispRegenBanner();
+      this.restoreActiveVigilBannerIfNeeded();
+    }
 
     audioManager.playSfx('ward');
     this.cameras.main.shake(260, 0.014);
@@ -11348,6 +11389,19 @@ export class BattleScene extends Phaser.Scene {
       this.spawnPopup(this.brentHome.x, this.brentHome.y - 150, 'EMBER WARD', '#ffd28a');
     }
 
+    if (this.enemyKind === 'ser_hadrian' && this.hadrianShieldStance) {
+      this.hadrianShieldStance = false;
+      this.clearWispRegenBanner();
+      this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 172, 'STANCE LOWERED!', '#9ef0b8');
+      this.enemyIntent = '✦ Stance Lowered! Hadrian salutes your Warden sigil!';
+      this.damageLogText = 'Ser Hadrian lowers his Blessed Steel Stance in respect for Brent\'s Warden sigil!';
+      this.showFirstVigilBossChatter(
+        'ser_hadrian',
+        'A true Warden\'s sigil! Very well—I\'ll lower my shield and meet you blade-to-blade!',
+        5200
+      );
+    }
+
     this.tweens.add({
       targets: this.wardSprite,
       alpha: 0.9,
@@ -11653,8 +11707,8 @@ export class BattleScene extends Phaser.Scene {
     const hasGrimoire = gameStore.recoveredSpellbooks.has('spellbook_astral_cataclysm');
     const variance = Phaser.Math.Between(-3, 5);
     let rawBase = Math.max(
-      34,
-      Math.round((c.healPower * 1.56 + c.atk * 0.38) * levelScale * this.getMealAtkMult()) -
+      38,
+      Math.round((c.healPower * 1.78 + c.atk * 0.45) * levelScale * this.getMealAtkMult()) -
         Math.floor(targetDef * 0.44) +
         variance
     );
@@ -11869,7 +11923,7 @@ export class BattleScene extends Phaser.Scene {
           popupYOffset: 155,
           flashColor: 0xb8ecff,
         });
-        this.damageLogText = `ASTRAL CATACLYSM! Sapphire starlight crashes across all ${res.hitCount} foes for ${res.totalActual} total arcane damage (pierces 45% DEF)!`;
+        this.damageLogText = `ASTRAL CATACLYSM! Sapphire starlight crashes across all ${res.hitCount} foes for ${res.totalActual} total arcane damage (pierces 56% DEF)!`;
       } else {
         const actualDmg = this.dealDamageToEnemy(damage, targetUnit?.index);
         this.flashTargetEnemy(0xb8ecff, targetUnit?.index);
@@ -11879,7 +11933,7 @@ export class BattleScene extends Phaser.Scene {
           crit ? `ASTRAL CRIT -${actualDmg}!` : `ASTRAL -${actualDmg}!`,
           '#a6e8ff'
         );
-        this.damageLogText = `ASTRAL CATACLYSM! A torrent of sapphire-gold starlight obliterates ${targetName}'s guard for ${actualDmg} damage (pierces 45% DEF)!`;
+        this.damageLogText = `ASTRAL CATACLYSM! A torrent of sapphire-gold starlight obliterates ${targetName}'s guard for ${actualDmg} damage (pierces 56% DEF)!`;
       }
       this.emitSnapshot();
     });
@@ -12229,7 +12283,7 @@ export class BattleScene extends Phaser.Scene {
 
     audioManager.playSfx('ward');
     this.cameras.main.flash(240, 255, 224, 152);
-    this.playResolveSurgeIntro('brent', '★ CRIMSON WARD FLURRY!', 0xff9a52, '#ffe078', 0x2b1210, 1500);
+    this.playResolveSurgeIntro('brent', '★ GOLDEN WARD FLURRY!', 0xff9a52, '#ffe078', 0x2b1210, 1500);
     this.logText = getBrentActionLine('resolve_surge', s.level);
     this.emitSnapshot();
 
@@ -12385,7 +12439,7 @@ export class BattleScene extends Phaser.Scene {
         onComplete: () => wardWave.destroy(),
       });
       const interruptNote = this.tryInterruptBossWindUp('Brent');
-      this.damageLogText = `RESOLVE SURGE! Brent's Crimson Ward Flurry deals ${actualTotal} total damage and inscribes a 2-turn Crimson Flurry Ward (-45% foe dmg, 65% crimson counter-damage)!${interruptNote}`;
+      this.damageLogText = `RESOLVE SURGE! Brent's Golden Ward Flurry deals ${actualTotal} total damage and inscribes a 2-turn Golden Flurry Ward (-45% foe dmg, 65% golden counter-damage)!${interruptNote}`;
       this.emitSnapshot();
     });
 
@@ -18811,36 +18865,44 @@ export class BattleScene extends Phaser.Scene {
           }
         }
 
-        // Ward Thorns / Counter-Spark reflect directly back onto the acting enemy — scales meaningfully with Brent's level & ATK!
-        let reflectTotal = 0;
-        if (this.wardTurns > 0 && actualDmg > 0) {
-          reflectTotal += this.computeWardReflectDamage(actualDmg, this.wardType);
-        }
+        // Ward Thorns vs. Grit Counter (whichever reflect is stronger overrides; does not stack) + Counter-Spark
+        const wardReflect = this.wardTurns > 0 && actualDmg > 0 ? this.computeWardReflectDamage(actualDmg, this.wardType) : 0;
+        const gritReflect =
+          this.gritTurns > 0 && actualDmg > 0
+            ? Math.max(6, Math.round(actualDmg * ((gameStore.getLlewSkillSpec('llew_hawke_grit', this.gritRank).reflectPct ?? 35) / 100)))
+            : 0;
+        const useGritReflect = gritReflect > wardReflect;
+        let reflectTotal = Math.max(wardReflect, gritReflect);
         if (gameStore.partyHasClockworkEffect('counter_spark') && actualDmg > 0) {
           reflectTotal += Math.max(4, Math.round(actualDmg * 0.2));
         }
         if (reflectTotal > 0 && unit.alive) {
-          const actualReflect = this.dealDamageToEnemy(reflectTotal, unit.index);
+          const actualReflect = this.dealDamageToEnemy(reflectTotal, unit.index, true);
           if (actualReflect > 0) {
-            this.flashTargetEnemy(this.wardType === 'briar_aegis' ? 0x9ef5be : 0xffd27a, unit.index);
+            this.flashTargetEnemy(
+              useGritReflect ? 0xe6cf9c : this.wardTurns > 0 ? (this.wardType === 'briar_aegis' ? 0x9ef5be : 0xffd27a) : 0xe6cf9c,
+              unit.index
+            );
             this.spawnPopup(
               attackerHome.x,
               attackerHome.y - 132,
-              this.wardType === 'solaris'
-                ? `SOLAR MIRROR -${actualReflect}!`
-                : this.wardType === 'briar_aegis'
-                  ? `BRIAR REFLECT -${actualReflect}!`
-                  : `REFLECT -${actualReflect}`,
-              this.wardType === 'briar_aegis' ? '#9ef5be' : '#ffd27a'
+              !useGritReflect && this.wardTurns > 0
+                ? this.wardType === 'solaris'
+                  ? `SOLAR MIRROR -${actualReflect}!`
+                  : this.wardType === 'briar_aegis'
+                    ? `BRIAR REFLECT -${actualReflect}!`
+                    : `REFLECT -${actualReflect}`
+                : `GRIT REFLECT -${actualReflect}!`,
+              !useGritReflect && this.wardTurns > 0 ? (this.wardType === 'briar_aegis' ? '#9ef5be' : '#ffd27a') : '#e6cf9c'
             );
-            this.damageLogText += ` Ward reflects ${actualReflect} dmg back to ${unit.name}!`;
-            if (this.wardType === 'bastion' && gameStore.stats.hp > 0) {
+            this.damageLogText += ` ${!useGritReflect && this.wardTurns > 0 ? 'Ward' : 'Kicked-Up Grit'} reflects ${actualReflect} dmg back to ${unit.name}!`;
+            if (!useGritReflect && this.wardType === 'bastion' && gameStore.stats.hp > 0) {
               gameStore.stats.sp = Math.min(gameStore.stats.maxSp, gameStore.stats.sp + 5);
               this.spawnPopup(this.brentHome.x, this.brentHome.y - 150, '+5 SP', '#ffe082');
-            } else if (this.wardType === 'solaris' && gameStore.stats.hp > 0) {
+            } else if (!useGritReflect && this.wardType === 'solaris' && gameStore.stats.hp > 0) {
               gameStore.stats.sp = Math.min(gameStore.stats.maxSp, gameStore.stats.sp + 10);
               this.spawnPopup(this.brentHome.x, this.brentHome.y - 150, '+10 SP', '#ffe885');
-            } else if (this.wardType === 'briar_aegis' && unit.alive && unit.hp > 0) {
+            } else if (!useGritReflect && this.wardType === 'briar_aegis' && unit.alive && unit.hp > 0) {
               unit.bleedTurns = Math.max(unit.bleedTurns, 2);
               this.syncAggregateEnemyState();
               this.spawnPopup(attackerHome.x, attackerHome.y - 160, 'BRIAR BLEED (2t)!', '#ff7b82');
@@ -19146,17 +19208,11 @@ export class BattleScene extends Phaser.Scene {
             reformedNames.length === 1
               ? `${reformedNames[0]} has regenerated from ${this.enemyTemplate.name}'s echo!`
               : `${reformedNames.join(' & ')} have regenerated from ${this.enemyTemplate.name}'s echo!`;
-          const wispHint =
-            this.enemyKind === 'sister_linnet'
-              ? 'Silence 2+ Memory Wisps to break Silver Choir Ward (-55% DMG & heals) and stop 3-wisp Resonance Volley!'
-              : this.enemyKind === 'younger_nick'
-                ? 'Snuff a Memory Wisp to break 3-wisp Resonance Volley, counter Wheel/Hermit Arcana, and restore +10 WP/SP!'
-                : `Defeat at least 1 Memory Wisp to break 3-wisp Resonance Volley — defeat ${this.enemyTemplate.name} to stop regeneration!`;
-          this.showWispRegenBanner(
-            '✦ MEMORY WISP REGENERATED! ✦',
-            title,
-            wispHint
-          );
+          const wispPop = reformedNames.length === 1 ? '✦ WISP RESPAWNED!' : '✦ WISPS RESPAWNED!';
+          this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 168, wispPop, '#f2d4ff');
+          if (this.enemyKind === 'sister_linnet') {
+            this.restoreActiveVigilBannerIfNeeded();
+          }
           this.logText = `✦ ${title}`;
         }
       }
@@ -20790,23 +20846,23 @@ export class BattleScene extends Phaser.Scene {
         bolt.destroy();
         if (this.exitingBattle || !this.scene.isActive()) return;
         audioManager.playSfx('ward');
-        const raw = Math.max(18, Math.round(shard.atk * 0.95 - target.def * 0.3));
+        const raw = Math.max(14, Math.round(shard.atk * 0.78 - target.def * 0.35));
         const actual = target.applyDmg(raw);
-        target.applyDrain(3);
+        target.applyDrain(2);
         this.flashSprite(target.sprite, 0xd4a6ff);
         this.spawnPopup(target.home.x, target.home.y - 128, `-${actual}`, '#d4a6ff');
-        this.spawnPopup(target.home.x + 22, target.home.y - 154, `-3 WP/SP`, '#9ee4ff');
+        this.spawnPopup(target.home.x + 22, target.home.y - 154, `-2 WP/SP`, '#9ee4ff');
 
         const bossUnit = this.enemies[0];
         let healNote = '';
         if (bossUnit && bossUnit.alive && bossUnit.hp > 0 && bossUnit.hp < bossUnit.maxHp) {
-          const healAmt = Math.min(28, bossUnit.maxHp - bossUnit.hp);
+          const healAmt = Math.min(18, bossUnit.maxHp - bossUnit.hp);
           bossUnit.hp += healAmt;
           this.syncAggregateEnemyState();
           this.spawnPopup(bossUnit.home.x, bossUnit.home.y - 138, `+${healAmt} TETHER`, '#d4a6ff');
           healNote = ` & mends The Unmade Vessel (+${healAmt} HP)`;
         }
-        this.damageLogText = `${shard.name} strikes ${target.name} for ${actual} damage (-3 WP/SP)${healNote}!`;
+        this.damageLogText = `${shard.name} strikes ${target.name} for ${actual} damage (-2 WP/SP)${healNote}!`;
         this.syncPartyVisuals();
         this.emitSnapshot();
         this.time.delayedCall(520, () => {
@@ -20820,7 +20876,7 @@ export class BattleScene extends Phaser.Scene {
 
   private executeStarwellPhase2Shockwave(): void {
     this.starwellBossPhase2 = true;
-    this.enemyAtk = Math.round(this.enemyAtk * 1.18);
+    this.enemyAtk = Math.round(this.enemyAtk * 1.08);
     if (this.enemies[0]) {
       this.enemies[0].atk = this.enemyAtk;
     }
@@ -20848,24 +20904,24 @@ export class BattleScene extends Phaser.Scene {
 
     const hitParts: string[] = [];
     for (const h of partyTargets) {
-      const waveRaw = Math.max(24, Math.round(h.maxHp * 0.22));
+      const waveRaw = Math.max(18, Math.round(h.maxHp * 0.15));
       const res = this.dealDamageToHero(h.key, waveRaw);
       const m = h.key === 'brent' ? gameStore.stats : h.key === 'path' ? gameStore.companion : gameStore.sullivan;
-      m.mp = Math.max(0, m.mp - 5);
-      m.sp = Math.max(0, m.sp - 5);
+      m.mp = Math.max(0, m.mp - 3);
+      m.sp = Math.max(0, m.sp - 3);
       this.flashSprite(h.sprite, 0xd4a6ff);
       this.spawnPopup(h.home.x, h.home.y - 138, `SHOCKWAVE -${res.actual}!`, '#d4a6ff');
       hitParts.push(`${h.name} -${res.actual}`);
     }
     this.syncPartyVisuals();
     this.damageLogText =
-      `⚠ PHASE II: 2 Astral Tether Shards emerge (-80% Boss DMG while active) & Unbound Shockwave sweeps the party (${hitParts.join(', ')}, -5 WP/SP)!`;
+      `⚠ PHASE II: 2 Astral Tether Shards emerge (-80% Boss DMG while active) & Unbound Shockwave sweeps the party (${hitParts.join(', ')}, -3 WP/SP)!`;
     this.enemyIntent = '⚠ PHASE II • Break Astral Shards (-80% Boss DMG) — Chains trigger Tether Backlash!';
     this.showWispRegenBanner(
       '✦ PHASE II: UNBOUND HUNGER ✦',
       '2 Astral Shards Tethered (-80% Boss DMG)!',
       'Shatter both Shards first! Brotherhood Chains trigger Tether Backlash while Shards live!',
-      8500
+      0
     );
     this.emitSnapshot();
     this.time.delayedCall(1750, () => {
@@ -20901,7 +20957,7 @@ export class BattleScene extends Phaser.Scene {
       this.enemyKind === 'starwell_abomination' &&
       this.starwellBossPhase2 &&
       !this.bossHeavyCharged &&
-      this.enemyTurnCount % 2 === 0;
+      this.enemyTurnCount % 3 === 0;
     const isSpecial =
       starwellPhase2Cleave
         ? true
@@ -21181,7 +21237,7 @@ export class BattleScene extends Phaser.Scene {
     const bossUnleashesHeavy = bossCurrentlyCharging;
     const colossusUnleashesStampede = this.enemyKind === 'mossmane_colossus' && bossUnleashesHeavy;
 
-    if (this.enemyKind === 'starwell_abomination' && !this.starwellBossPhase2 && this.enemyHp <= this.enemyMaxHp * 0.55) {
+    if (this.enemyKind === 'starwell_abomination' && !this.starwellBossPhase2 && this.enemyHp <= this.enemyMaxHp * 0.65) {
       this.executeStarwellPhase2Shockwave();
       return;
     }
@@ -21242,7 +21298,7 @@ export class BattleScene extends Phaser.Scene {
           '⚠ ASTRAL COUNTER ACTIVE ⚠',
           `Charging ${moveTitle}!`,
           'Brotherhood Chains trigger Astral Counter (-HP & -6 WP/SP). Interrupt with Resolve Surge or Defend!',
-          8500
+          0
         );
       }
       this.emitSnapshot();
@@ -21262,7 +21318,9 @@ export class BattleScene extends Phaser.Scene {
       this.bossWindUpCooldown = isEndZoneOrHighDungeonBoss ? 3 : 4;
       // Rare status pressure: The Unmade Vessel's Fracturing Star-Rift saps WP/SP from the party
       if (this.enemyKind === 'starwell_abomination') {
-        const drainAmt = this.starwellBossPhase2 ? 8 : 5;
+        this.clearWispRegenBanner();
+        this.restoreActiveVigilBannerIfNeeded();
+        const drainAmt = this.starwellBossPhase2 ? 5 : 3;
         if (gameStore.stats.hp > 0) {
           gameStore.stats.mp = Math.max(0, gameStore.stats.mp - drainAmt);
           gameStore.stats.sp = Math.max(0, gameStore.stats.sp - drainAmt);
@@ -21437,12 +21495,12 @@ export class BattleScene extends Phaser.Scene {
       if (this.enemyKind === 'ser_hadrian') {
         if (this.enemyTurnCount % 2 === 1 || (bossUnit && bossUnit.hp <= bossUnit.maxHp * 0.55)) {
           this.hadrianShieldStance = true;
-          this.enemyIntent = '🛡 BLESSED STEEL STANCE (-30% DMG, Ripostes basic hits) — Break w/ Skills or Surge!';
+          this.enemyIntent = '🛡 BLESSED STEEL STANCE (-30% DMG, Ripostes normal hits) — Break w/ Chain, Surge, or Ward!';
           this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 154, '🛡 BLESSED STEEL STANCE!', '#ffe08a');
           this.showWispRegenBanner(
             '🛡 BLESSED STEEL STANCE',
-            'Ser Hadrian takes -30% from Basic hits & Ripostes!',
-            'Counter: Use any Skill, AoE, or Surge instead of a Basic Attack to break his stance (+25% DMG)!',
+            'Ser Hadrian takes -30% from normal hits & Ripostes!',
+            'Counter: Use a Brotherhood Chain, Resolve Surge, or Ward to break his stance (+25% DMG)!',
             0
           );
         } else {
@@ -21494,7 +21552,7 @@ export class BattleScene extends Phaser.Scene {
           this.nickActiveArcana = 'star';
           this.nickIllusionActive = true;
           this.spawnNickTarotCardVfx('🃏 XVII. THE STAR', 0xffd27a);
-          this.enemyIntent = '🃏 XVII. THE STAR: Basic hits graze (-55%) — Counter: Use a Skill, AoE, or Chain!';
+          this.enemyIntent = '🃏 XVII. THE STAR: Single hits graze (-55%) — Counter: Use AoE or Resolve Surge!';
           const starLines = [
             'XVII. The Star! Care to wager which shadow is really me?',
             'Starlight mirrors, three ways to swing—let\'s see if you\'ve got a sharp eye!',
@@ -21505,7 +21563,7 @@ export class BattleScene extends Phaser.Scene {
           this.showWispRegenBanner(
             '🃏 FATESPUN DRAW: XVII. THE STAR',
             'Amber Mirage cloaks Niklas Fenn!',
-            'Counter: Basic attacks graze (-55%). Use any Skill, AoE, or Chain to shatter it (+15% DMG)!',
+            'Counter: Single-target hits graze (-55%). Use any AoE or Resolve Surge to shatter it (+15% DMG)!',
             0
           );
         } else if (cycleIdx === 1) {
@@ -21961,7 +22019,9 @@ export class BattleScene extends Phaser.Scene {
             const idleAnimObj = this.anims.get(eclipsedSpec.idleAnim);
             const atkFh = atkAnimObj?.frames?.[0]?.frame?.height || 512;
             const idleFh = idleAnimObj?.frames?.[0]?.frame?.height || 512;
-            attackerSprite.setScale(this.soloNickBossBaseScale * (idleFh / atkFh));
+            const attackRatio =
+              eclipsedSpec.attackAnim === 'eclipsed-hadrian-attack' ? 472 / 528 : idleFh / atkFh;
+            attackerSprite.setScale(this.soloNickBossBaseScale * attackRatio);
             attackerSprite.play(eclipsedSpec.attackAnim, true);
             this.time.delayedCall(220, () => {
               if (!this.scene.isActive('BattleScene') || this.turn === 'victory') return;
@@ -22301,17 +22361,17 @@ export class BattleScene extends Phaser.Scene {
           const cleaveParts: string[] = [];
           for (const ally of otherLiving) {
             const info = getHeroInfo(ally.key);
-            const allyDmg = Math.max(14, Math.round(computeMitigatedDmg(Math.round(baseAtk * 0.68), info.def, ally.key)));
+            const allyDmg = Math.max(12, Math.round(computeMitigatedDmg(Math.round(baseAtk * 0.5), info.def, ally.key)));
             const allyRes = this.dealDamageToHero(ally.key, allyDmg);
             const m = ally.key === 'brent' ? s : ally.key === 'path' ? c : sul;
-            m.mp = Math.max(0, m.mp - 4);
-            m.sp = Math.max(0, m.sp - 4);
+            m.mp = Math.max(0, m.mp - 2);
+            m.sp = Math.max(0, m.sp - 2);
             this.flashSprite(info.sprite, 0xd4a6ff);
             this.spawnPopup(info.home.x, info.home.y - 138, `STAR-RIFT -${allyRes.actual}`, '#d4a6ff');
             cleaveParts.push(`${info.name} (-${allyRes.actual})`);
           }
           if (cleaveParts.length > 0) {
-            extraHitSummary += ` Star-Rift Cleave also sweeps ${cleaveParts.join(' & ')} (-4 WP/SP)!`;
+            extraHitSummary += ` Star-Rift Cleave also sweeps ${cleaveParts.join(' & ')} (-2 WP/SP)!`;
           }
         }
 
@@ -22571,9 +22631,15 @@ export class BattleScene extends Phaser.Scene {
         if (morwenShieldedPrimary) {
           outcomeSummary = `Morwen emerges from the handkerchief in a flash of silver starlight and shields Sullivan from ${attackerName}'s fatal ${moveName}!${extraHitSummary}`;
         } else if (wardActive) {
-          const reflect = this.computeWardReflectDamage(actualPrimaryDmg, this.wardType);
-          const actualReflect = this.dealDamageToEnemy(reflect);
-          if (actualReflect > 0) {
+          const wardReflect = this.computeWardReflectDamage(actualPrimaryDmg, this.wardType);
+          const gritReflect =
+            this.gritTurns > 0 && actualPrimaryDmg > 0
+              ? Math.max(6, Math.round(actualPrimaryDmg * ((gameStore.getLlewSkillSpec('llew_hawke_grit', this.gritRank).reflectPct ?? 35) / 100)))
+              : 0;
+          const useGritReflect = gritReflect > wardReflect;
+          const reflect = Math.max(wardReflect, gritReflect);
+          const actualReflect = this.dealDamageToEnemy(reflect, undefined, true);
+          if (actualReflect > 0 && !useGritReflect) {
             if (this.wardType === 'bastion' && gameStore.stats.hp > 0) {
               gameStore.stats.sp = Math.min(gameStore.stats.maxSp, gameStore.stats.sp + 5);
               this.spawnPopup(this.brentHome.x, this.brentHome.y - 150, '+5 SP', '#ffe082');
@@ -22613,11 +22679,11 @@ export class BattleScene extends Phaser.Scene {
                     }
               : this.wardType === 'crimson_flurry'
               ? {
-                  label: 'Crimson Flurry Ward',
-                  popup: `CRIMSON COUNTER -${actualReflect}!`,
-                  color: '#ff7e7e',
-                  flash: 0xff6b6b,
-                  verb: 'lashes back with a crimson counter-flurry',
+                  label: 'Golden Flurry Ward',
+                  popup: `GOLDEN COUNTER -${actualReflect}!`,
+                  color: '#ffe082',
+                  flash: 0xffd269,
+                  verb: 'lashes back with a golden counter-flurry',
                 }
               : this.wardType === 'thorns'
                 ? {
@@ -22725,6 +22791,17 @@ export class BattleScene extends Phaser.Scene {
             heavyPopupColor
           );
           outcomeSummary = `${attackerName}'s ${wasDesperationWindUp ? 'desperation ' : ''}${enemyCrit ? 'critical ' : ''}${bossUnleashesHeavy ? unleashedMoveName : moveName} deals ${actualPrimaryDmg} damage to ${targetName}!${extraHitSummary}`;
+        }
+
+        if (!morwenShieldedPrimary && !wardActive && this.gritTurns > 0 && actualPrimaryDmg > 0 && this.enemyHp > 0) {
+          const gritSpec = gameStore.getLlewSkillSpec('llew_hawke_grit', this.gritRank);
+          const gritReflect = Math.max(6, Math.round(actualPrimaryDmg * ((gritSpec.reflectPct ?? 35) / 100)));
+          const actualGritReflect = this.dealDamageToEnemy(gritReflect, undefined, true);
+          if (actualGritReflect > 0) {
+            this.flashAllEnemies(0xe6cf9c);
+            this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 165, `GRIT REFLECT -${actualGritReflect}!`, '#e6cf9c');
+            outcomeSummary += ` Hawke's Kicked-Up Grit counters for ${actualGritReflect}!`;
+          }
         }
 
         if (actingBrother) {

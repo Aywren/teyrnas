@@ -10196,6 +10196,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
           const pemAbsentSpring = this.realmId === 'sunken_starwell' && isLlew && gameStore.isPembertonAbsent();
           const isHearthguardSpring =
             !this.soloNick && (gameStore.isHearthguardPartyActive() || this.realmId === 'sunken_cloister_part2');
+          const shortSpringBody = this.soloNick
+            ? 'Warm, clear spring water eases the ache from Nick\'s shoulders and steadies his focus.\n\n✦ HP, WP, and SP fully restored!'
+            : isHearthguardSpring
+              ? 'Cool astral-lit spring water washes over the party, mending wounds and renewing their resolve.\n\n✦ All Party HP, WP, and SP fully restored!'
+              : isLlew
+                ? 'Cool, luminous spring water refreshes the brothers, mending their wounds and steadying their arms.\n\n✦ All Party HP, WP, and SP fully restored!'
+                : 'Cool, shimmering spring water restores the party\'s strength and clears away the dungeon\'s chill.\n\n✦ All Party HP, WP, and SP fully restored!';
           this.openDialogue({
             speaker: isHearthguardSpring
               ? 'Sullivan • Restorative Spring'
@@ -10211,14 +10218,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
                     ? 'orion'
                     : 'pemberton'
                   : 'path',
-            body: isLlew
-              ? pemAbsentSpring
-                ? 'Cool, shimmering starlit water clears the obsidian chill from both brothers\' lungs and steadies their arms.\n\n' +
-                  'Orion exhales with relief: "Whoa—that cleared my head right up! Almost makes this creepy vault bearable."\n' +
-                  'Hawke wipes his blade clean: "Full strength back. Let\'s finish sweeping these halls—we\'ve got a brother to bring home."\n\n' +
-                  '✦ All Party HP, WP, and SP fully restored!'
-                : sp.llewText
-              : adaptBodyForSoloNick(sp.brentText),
+            body: shortSpringBody,
           });
         },
       });
@@ -12123,10 +12123,6 @@ export class PrototypeRealmScene extends Phaser.Scene {
                                                                                                                                             gameEvents.emit('ui:close-dialogue');
                                                                                                                                             gameStore.emitHudUpdate();
                                                                                                                                             void gameStore.saveNow();
-                                                                                                                                            if (gameStore.hasCompletedBStory()) {
-                                                                                                                                              this.showCurrentlyAndLaunchMStory(false);
-                                                                                                                                              return;
-                                                                                                                                            }
                                                                                                                                             this.dialogueOpen = false;
                                                                                                                                             gameEvents.emit(
                                                                                                                                               'ui:show-toast',
@@ -12697,27 +12693,69 @@ export class PrototypeRealmScene extends Phaser.Scene {
     if (this.roomId === 'starwell_east_hub' && !this.isStarwellSanctumUnlocked()) {
       const sanctumExit = cfg.exits.find((ex) => ex.id === 'north_to_starwell_sanctum');
       if (sanctumExit) {
-        const bx = sanctumExit.x;
-        const by = sanctumExit.y - 6;
-        if (this.textures.exists('secret_door_astral_seal')) {
-          this.add
-            .image(bx, by, 'secret_door_astral_seal')
-            .setOrigin(0.5, 1)
-            .setScale(0.84, 0.84)
-            .setDepth(by - 1);
-        }
+        const { w: curW, h: curH } = this.getCurrentRoomSize();
+        const scaleX = curW / 2048;
+        const scaleY = curH / 1024;
+        const bx = Math.round(1022 * scaleX);
+        const by = Math.round(445 * scaleY);
+        const halfW = Math.round(64 * scaleX);
+        const shoulderY = Math.round(268 * scaleY);
+        const apexY = Math.round(162 * scaleY);
+
+        // Front-facing Gothic pointed-arch astral barrier fitted to the stone archway in realm_starwell_vestibule.png
+        const archFill = this.add.graphics().setDepth(by - 2);
+        const drawArchPath = (g: Phaser.GameObjects.Graphics, inset: number) => {
+          const hw = Math.max(8, halfW - inset);
+          const ay = apexY + inset;
+          const sy = shoulderY + inset * 0.4;
+          const bottomY = by - inset * 0.5;
+          g.beginPath();
+          g.moveTo(bx - hw, bottomY);
+          g.lineTo(bx - hw, sy);
+          g.lineTo(bx - hw * 0.72, Math.round((sy + ay) * 0.52));
+          g.lineTo(bx, ay);
+          g.lineTo(bx + hw * 0.72, Math.round((sy + ay) * 0.52));
+          g.lineTo(bx + hw, sy);
+          g.lineTo(bx + hw, bottomY);
+          g.closePath();
+        };
+        archFill.fillStyle(0x1f133d, 0.76);
+        drawArchPath(archFill, 0);
+        archFill.fillPath();
+
+        archFill.fillStyle(0x6d48d6, 0.34);
+        drawArchPath(archFill, 6 * scaleX);
+        archFill.fillPath();
+
+        archFill.lineStyle(3, 0xd8b8ff, 0.88);
+        drawArchPath(archFill, 2 * scaleX);
+        archFill.strokePath();
+
+        archFill.lineStyle(2, 0xffe494, 0.72);
+        archFill.lineBetween(bx - halfW + 4, by - 2, bx + halfW - 4, by - 2);
+
+        this.tweens.add({
+          targets: archFill,
+          alpha: { from: 0.84, to: 1.0 },
+          duration: 1600,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.easeInOut',
+        });
+
+        const midY = Math.round((by + apexY) * 0.54);
         if (this.textures.exists('soft_glow')) {
           const astralGlow = this.add
-            .image(bx, by - 160, 'soft_glow')
+            .image(bx, midY, 'soft_glow')
             .setTint(0xc8a4ff)
             .setBlendMode(Phaser.BlendModes.ADD)
-            .setScale(1.65, 2.05)
+            .setScale(1.35 * scaleX, 1.95 * scaleY)
             .setAlpha(0.32)
-            .setDepth(by + 2);
+            .setDepth(by - 1);
           this.tweens.add({
             targets: astralGlow,
-            alpha: { from: 0.2, to: 0.48 },
-            scaleX: { from: 1.55, to: 1.85 },
+            alpha: { from: 0.2, to: 0.46 },
+            scaleX: { from: 1.25 * scaleX, to: 1.5 * scaleX },
             duration: 1750,
             yoyo: true,
             repeat: -1,
@@ -12726,12 +12764,12 @@ export class PrototypeRealmScene extends Phaser.Scene {
         }
         if (this.textures.exists('veiled_rune_ring')) {
           const runeRing = this.add
-            .image(bx, by - 135, 'veiled_rune_ring')
+            .image(bx, midY, 'veiled_rune_ring')
             .setTint(0xd8b8ff)
             .setBlendMode(Phaser.BlendModes.ADD)
-            .setScale(0.52)
-            .setAlpha(0.72)
-            .setDepth(by + 3);
+            .setScale(0.44 * scaleX)
+            .setAlpha(0.76)
+            .setDepth(by);
           this.tweens.add({
             targets: runeRing,
             angle: 360,
@@ -12746,15 +12784,15 @@ export class PrototypeRealmScene extends Phaser.Scene {
             loop: true,
             callback: () => {
               if (!this.scene.isActive('PrototypeRealmScene') || this.roomId !== 'starwell_east_hub') return;
-              const sx = bx + Phaser.Math.FloatBetween(-64, 64);
-              const sy = by - Phaser.Math.FloatBetween(24, 150);
+              const sx = bx + Phaser.Math.FloatBetween(-halfW * 0.78, halfW * 0.78);
+              const sy = Phaser.Math.FloatBetween(midY - 70 * scaleY, by - 14 * scaleY);
               const st = this.add
                 .image(sx, sy, 'sparkle_star')
                 .setTint(Math.random() < 0.5 ? 0xd8b8ff : 0xffe494)
                 .setBlendMode(Phaser.BlendModes.ADD)
                 .setScale(Phaser.Math.FloatBetween(0.18, 0.34))
                 .setAlpha(0.88)
-                .setDepth(by + 4);
+                .setDepth(by + 1);
               this.tweens.add({
                 targets: st,
                 y: sy - Phaser.Math.FloatBetween(24, 54),
@@ -12915,6 +12953,18 @@ export class PrototypeRealmScene extends Phaser.Scene {
             'ui:show-toast',
             '✦ Both Astral Resonance Pylons Awakened — The Ritual Astrolabe Chamber is now unsealed!'
           );
+          if (gameStore.isLlewPartyActive()) {
+            this.cameras.main.shake(180, 0.0035);
+            this.openDialogue({
+              speaker: 'House Llew • Astral Passage Unsealed',
+              portrait: 'hawke',
+              body:
+                'A deep, resonant chime reverberates through the obsidian walls as both pylons flare in unison, sending a tremor down the eastern wing.\n\n' +
+                'Hawke lowers his greatsword, glancing back toward the hall: "Did you feel the flagstones hum just now? Sounded like a heavy seal giving way in the **Eastern Chart Crossing**."\n\n' +
+                'Orion grins, hefting his war axe: "That\'ll be the northern archway into the **Ritual Astrolabe Chamber** finally opening up!"\n\n' +
+                'Pemberton nods toward the passage: "Good. Let\'s head back to the crossing and see what\'s waiting inside."',
+            });
+          }
         } else {
           gameEvents.emit(
             'ui:show-toast',
@@ -19300,7 +19350,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
     const ladyObj = placeSpectator(584, 876, ladyUnarmedTex, Math.round(76 * postScaleMult), false, ladyUnarmedTex === 'npc_lady_llew_walk' ? 'lady-llew-walk' : undefined);
     const brentObj = placeSpectator(792, 916, 'brent', Math.round(98 * postScaleMult), false);
     const pemObj = placeSpectator(698, 930, 'pemberton', Math.round(104 * postScaleMult), true);
-    const hawkeObj = placeSpectator(606, 944, hawkeRightTex, Math.round(76 * postScaleMult), true);
+    const hawkeObj = placeSpectator(606, 944, hawkeRightTex, Math.round(90 * postScaleMult), true);
     const orionObj = placeSpectator(738, 990, 'orion', Math.round(118 * postScaleMult), true);
 
     // Nick kneeling on the floor before a glowing Graham Greaves
@@ -19317,7 +19367,7 @@ export class PrototypeRealmScene extends Phaser.Scene {
       .image(nickX, nickY, kneelingTex)
       .setOrigin(0.5, 1)
       .setDepth(500)
-      .setScale(kneelingTex === 'hurt_kneeling_nick_sprite' ? 0.138 : 0.18);
+      .setScale(kneelingTex === 'hurt_kneeling_nick_sprite' ? 0.172 : 0.223);
     spectatorObjs.push(nickSh, kneelingNick);
 
     this.add.image(grayX, grayY - 2, 'ground_shadow').setDepth(495).setScale(1.45, 0.95);

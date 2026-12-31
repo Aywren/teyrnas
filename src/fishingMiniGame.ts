@@ -354,7 +354,7 @@ export function openUnderwaterFishingMiniGame(options: UnderwaterFishingOptions)
   overlay.id = MODAL_ID;
   overlay.style.cssText = [
     'position:fixed;inset:0;z-index:2650;',
-    'background:rgba(14,10,7,0.78);backdrop-filter:blur(2px);',
+    'background:rgba(12,9,6,0.84);',
     'display:flex;align-items:center;justify-content:center;padding:10px;',
     'user-select:none;-webkit-user-select:none;',
   ].join('');
@@ -429,7 +429,63 @@ export function openUnderwaterFishingMiniGame(options: UnderwaterFishingOptions)
   document.body.appendChild(overlay);
 
   const canvas = overlay.querySelector<HTMLCanvasElement>('#ufish-canvas')!;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext('2d', { alpha: false }) ?? canvas.getContext('2d')!;
+
+  // Pre-render the backdrop + depth tint once to an offscreen 960x540 canvas to avoid per-frame JPEG rescaling & gradient allocation
+  const bgCanvas = document.createElement('canvas');
+  bgCanvas.width = CANVAS_W;
+  bgCanvas.height = CANVAS_H;
+  let bgCanvasHasImg = false;
+  const renderBgCache = (withImg: boolean) => {
+    const bctx = bgCanvas.getContext('2d', { alpha: false });
+    if (!bctx) return;
+    if (withImg && bgImg.complete && bgImg.naturalWidth > 0) {
+      bctx.drawImage(bgImg, 0, 0, CANVAS_W, CANVAS_H);
+      bgCanvasHasImg = true;
+    } else {
+      const skyGrad = bctx.createLinearGradient(0, 0, 0, SURFACE_Y);
+      skyGrad.addColorStop(0, '#dff0f2');
+      skyGrad.addColorStop(1, '#f7ebd2');
+      bctx.fillStyle = skyGrad;
+      bctx.fillRect(0, 0, CANVAS_W, SURFACE_Y);
+
+      const waterGrad = bctx.createLinearGradient(0, SURFACE_Y, 0, CANVAS_H);
+      waterGrad.addColorStop(0, isOcean ? '#2f9cb8' : '#3a9b8e');
+      waterGrad.addColorStop(1, isOcean ? '#0f2d52' : '#183f44');
+      bctx.fillStyle = waterGrad;
+      bctx.fillRect(0, SURFACE_Y, CANVAS_W, CANVAS_H - SURFACE_Y);
+    }
+    const depthShade = bctx.createLinearGradient(0, SURFACE_Y, 0, CANVAS_H);
+    depthShade.addColorStop(0, 'rgba(18, 66, 82, 0.08)');
+    depthShade.addColorStop(1, 'rgba(8, 22, 36, 0.34)');
+    bctx.fillStyle = depthShade;
+    bctx.fillRect(0, SURFACE_Y, CANVAS_W, CANVAS_H - SURFACE_Y);
+  };
+  renderBgCache(bgImg.complete && bgImg.naturalWidth > 0);
+
+  // Pre-render rare & trophy fish aura sprites once instead of allocating radial gradients every frame
+  const makeAuraSprite = (innerColor: string) => {
+    const c = document.createElement('canvas');
+    c.width = 68;
+    c.height = 36;
+    const actx = c.getContext('2d');
+    if (actx) {
+      actx.save();
+      actx.translate(34, 18);
+      actx.scale(1, 18 / 34);
+      const grad = actx.createRadialGradient(0, 0, 4, 0, 0, 34);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      actx.fillStyle = grad;
+      actx.beginPath();
+      actx.arc(0, 0, 34, 0, Math.PI * 2);
+      actx.fill();
+      actx.restore();
+    }
+    return c;
+  };
+  const rareAuraSprite = makeAuraSprite('rgba(128, 240, 255, 0.24)');
+  const trophyAuraSprite = makeAuraSprite('rgba(255, 214, 102, 0.28)');
   const hintEl = overlay.querySelector<HTMLDivElement>('#ufish-hint')!;
   const actionBtn = overlay.querySelector<HTMLButtonElement>('#ufish-action-btn')!;
   const upBtn = overlay.querySelector<HTMLButtonElement>('#ufish-up-btn')!;
@@ -739,15 +795,7 @@ export function openUnderwaterFishingMiniGame(options: UnderwaterFishingOptions)
 
     // Subtle aura for Rare & Trophy fish
     if (f.kind === 'rare' || f.kind === 'trophy') {
-      const auraColor =
-        f.kind === 'trophy' ? 'rgba(255, 214, 102, 0.28)' : 'rgba(128, 240, 255, 0.24)';
-      const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, 34);
-      grad.addColorStop(0, auraColor);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 34, 18, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(f.kind === 'trophy' ? trophyAuraSprite : rareAuraSprite, -34, -18);
     }
 
     // Body silhouette color
@@ -1075,31 +1123,11 @@ export function openUnderwaterFishingMiniGame(options: UnderwaterFishingOptions)
     }
 
     // --- RENDER ---
-    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
-
-    // 1. Painted watercolor underwater cross-section backdrop
-    if (bgImg.complete && bgImg.naturalWidth > 0) {
-      ctx.drawImage(bgImg, 0, 0, CANVAS_W, CANVAS_H);
-    } else {
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, SURFACE_Y);
-      skyGrad.addColorStop(0, '#dff0f2');
-      skyGrad.addColorStop(1, '#f7ebd2');
-      ctx.fillStyle = skyGrad;
-      ctx.fillRect(0, 0, CANVAS_W, SURFACE_Y);
-
-      const waterGrad = ctx.createLinearGradient(0, SURFACE_Y, 0, CANVAS_H);
-      waterGrad.addColorStop(0, isOcean ? '#2f9cb8' : '#3a9b8e');
-      waterGrad.addColorStop(1, isOcean ? '#0f2d52' : '#183f44');
-      ctx.fillStyle = waterGrad;
-      ctx.fillRect(0, SURFACE_Y, CANVAS_W, CANVAS_H - SURFACE_Y);
+    // 1. Pre-rendered painted watercolor underwater cross-section backdrop + depth tint
+    if (!bgCanvasHasImg && bgImg.complete && bgImg.naturalWidth > 0) {
+      renderBgCache(true);
     }
-
-    // Soft underwater depth tint so silhouettes pop cleanly
-    const depthShade = ctx.createLinearGradient(0, SURFACE_Y, 0, CANVAS_H);
-    depthShade.addColorStop(0, 'rgba(18, 66, 82, 0.08)');
-    depthShade.addColorStop(1, 'rgba(8, 22, 36, 0.34)');
-    ctx.fillStyle = depthShade;
-    ctx.fillRect(0, SURFACE_Y, CANVAS_W, CANVAS_H - SURFACE_Y);
+    ctx.drawImage(bgCanvas, 0, 0);
 
     // 2. Animated water surface ripples
     ctx.save();

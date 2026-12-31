@@ -4758,7 +4758,7 @@ export class UIController {
     if (snap.wardTurns > 0) {
       const wardTag =
         snap.wardType === 'crimson_flurry'
-          ? 'Crimson Flurry'
+          ? 'Golden Flurry'
           : snap.wardType === 'bastion'
             ? "Marshal's Bastion"
             : snap.wardType === 'briar_aegis'
@@ -7148,7 +7148,7 @@ export class UIController {
             cls: 'cmd-ward',
             disabled: !canAct,
             tooltip:
-              'Draws the Swift Wind Fatespun card—significantly restoring Stamina (+45 SP) and Will (+16 WP) to Brent & Path while granting Haste (2 turns of double actions) at zero WP/SP cost.',
+              'Draws the Swift Wind Fatespun card—significantly restoring Stamina (+45 SP) and Will (+16 WP) to party members while granting Haste (2 turns of double actions) at zero WP/SP cost.',
             category: 'mystic',
           }
         );
@@ -8433,7 +8433,7 @@ export class UIController {
           {
             name: 'Draw of the Swift',
             cost: '0 WP / 0 SP',
-            description: 'Restores +45 SP & +16 WP to Brent & Path and grants Haste (2 turns of double actions).',
+            description: 'Restores +45 SP & +16 WP to party members and grants Haste (2 turns of double actions).',
           },
           {
             name: 'Turn of the Wheel (Resolve Surge)',
@@ -10638,7 +10638,7 @@ export class UIController {
               {
                 name: 'Draw of the Swift',
                 cost: '0 Cost',
-                desc: 'Restores +45 SP and +16 WP to Brent & Path while granting Haste (2 turns of double actions).',
+                desc: 'Restores +45 SP and +16 WP to party members while granting Haste (2 turns of double actions).',
               },
               {
                 name: '✦ Turn of the Wheel',
@@ -12996,11 +12996,30 @@ export class UIController {
         chip.className = `alchemy-weapon-chip${w.id === this.alchemySelectedWeaponId ? ' selected' : ''}`;
         const holder = gameStore.isItemEquipped(w.id);
         const mergedHolder = gameStore.getMergedBrotherHoldingWeapon(w.id);
-        const holderTag = holder
-          ? ` (${holder === 'brent' ? 'Brent' : holder === 'path' ? 'Path' : gameStore.isLlewPartyActive() ? 'Hawke' : 'Sullivan'})`
+        const holderName = holder
+          ? isLlew
+            ? holder === 'brent'
+              ? 'Pemberton'
+              : holder === 'path'
+                ? 'Orion'
+                : 'Hawke'
+            : gameStore.isHearthguardPartyActive()
+              ? holder === 'brent'
+                ? 'Sullivan'
+                : holder === 'path'
+                  ? 'Pemberton'
+                  : 'Lady Llew'
+              : holder === 'brent'
+                ? 'Brent'
+                : holder === 'path'
+                  ? 'Path'
+                  : 'Sullivan'
           : mergedHolder
-            ? ` (${mergedHolder === 'orion' ? 'Orion' : 'Hawke'})`
-            : '';
+            ? mergedHolder === 'orion'
+              ? 'Orion'
+              : 'Hawke'
+            : null;
+        const holderTag = holderName ? ` (${holderName})` : '';
         chip.textContent = `${w.name}${holderTag}`;
         const curImbue = gameStore.getWeaponImbue(w.id);
         if (curImbue) {
@@ -13840,7 +13859,7 @@ export class UIController {
     this.saveSlotsNote.textContent =
       mode === 'title'
         ? 'Select a parchment ledger to load a saved journey, or begin a fresh adventure without overwriting existing saves until you save in-game.'
-        : `Currently playing in Slot ${gameStore.activeSlot}. Save your progress to any slot, load another ledger, or erase an old save.`;
+        : `Currently playing in Slot ${gameStore.activeSlot}. Save your progress to any slot or load another ledger.`;
     this.renderSaveSlots();
     this.saveSlotsModal.classList.remove('hidden');
     if (mode === 'ingame') {
@@ -13923,21 +13942,6 @@ export class UIController {
           gameEvents.emit('ui:start-new', info.slot);
         });
         btnRow.appendChild(btnNew);
-
-        if (!info.empty) {
-          const btnErase = document.createElement('button');
-          btnErase.type = 'button';
-          btnErase.className = 'btn-secondary';
-          btnErase.style.fontSize = '12.5px';
-          btnErase.style.padding = '5px 11px';
-          btnErase.textContent = 'Erase';
-          btnErase.addEventListener('click', async () => {
-            audioManager.playSfx('click');
-            await gameStore.deleteSlot(info.slot);
-            this.renderSaveSlots(`Erased Save Slot ${info.slot}.`);
-          });
-          btnRow.appendChild(btnErase);
-        }
       } else {
         const btnSave = document.createElement('button');
         btnSave.type = 'button';
@@ -13952,26 +13956,13 @@ export class UIController {
             this.renderSaveSlots(`Saved your journey to Slot ${info.slot}!`);
           } else {
             this.renderSaveSlots(
-              `Could not save to Slot ${info.slot} (${res.error ?? 'storage full'}). Try erasing an unused slot and saving again.`
+              `Could not save to Slot ${info.slot} (${res.error ?? 'storage full'}). Try overwriting an unused slot and saving again.`
             );
           }
         });
         btnRow.appendChild(btnSave);
 
         if (!info.empty) {
-          const btnErase = document.createElement('button');
-          btnErase.type = 'button';
-          btnErase.className = 'btn-secondary';
-          btnErase.style.fontSize = '12.5px';
-          btnErase.style.padding = '5px 11px';
-          btnErase.textContent = 'Erase';
-          btnErase.addEventListener('click', async () => {
-            audioManager.playSfx('click');
-            await gameStore.deleteSlot(info.slot);
-            this.renderSaveSlots(`Erased Save Slot ${info.slot}.`);
-          });
-          btnRow.appendChild(btnErase);
-
           const btnLoad = document.createElement('button');
           btnLoad.type = 'button';
           btnLoad.className = 'btn-primary';
@@ -13982,8 +13973,37 @@ export class UIController {
           btnLoad.addEventListener('click', () => {
             audioManager.unlock();
             audioManager.playSfx('click');
-            this.closeSaveSlotsModal();
-            gameEvents.emit('ui:load-slot-in-game', info.slot);
+            btnRow.innerHTML = '';
+            const promptText = document.createElement('span');
+            promptText.style.fontSize = '12.5px';
+            promptText.style.fontWeight = 'bold';
+            promptText.style.color = '#6e1f14';
+            promptText.textContent = `Load Slot ${info.slot}? Unsaved progress will be lost.`;
+            const btnYes = document.createElement('button');
+            btnYes.type = 'button';
+            btnYes.className = 'btn-primary';
+            btnYes.style.fontSize = '12.5px';
+            btnYes.style.padding = '5px 12px';
+            btnYes.style.marginLeft = 'auto';
+            btnYes.textContent = 'Yes';
+            btnYes.addEventListener('click', () => {
+              audioManager.playSfx('click');
+              this.closeSaveSlotsModal();
+              gameEvents.emit('ui:load-slot-in-game', info.slot);
+            });
+            const btnNo = document.createElement('button');
+            btnNo.type = 'button';
+            btnNo.className = 'btn-secondary';
+            btnNo.style.fontSize = '12.5px';
+            btnNo.style.padding = '5px 12px';
+            btnNo.textContent = 'No';
+            btnNo.addEventListener('click', () => {
+              audioManager.playSfx('click');
+              this.renderSaveSlots();
+            });
+            btnRow.appendChild(promptText);
+            btnRow.appendChild(btnYes);
+            btnRow.appendChild(btnNo);
           });
           btnRow.appendChild(btnLoad);
         }

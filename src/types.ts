@@ -1370,6 +1370,7 @@ export interface LlewSkillTierDefinition {
   spRestore?: number;
   evadeBonusPct?: number;
   dmgReducePct?: number;
+  reflectPct?: number;
   durationTurns?: number;
   summary: string;
   description: string;
