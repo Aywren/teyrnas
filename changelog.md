@@ -43,7 +43,7 @@ Here are the full release notes:
 - **Minigame Lag Fixes** ([fishingMiniGame.ts](file:///c:/Users/Wren/Desktop/teyrnas-import/src/fishingMiniGame.ts), [pickpocketMiniGame.ts](file:///c:/Users/Wren/Desktop/teyrnas-import/src/pickpocketMiniGame.ts))
   - Removed `backdrop-filter: blur(...)` over the live WebGL canvas in both minigames, cached the fishing backdrop/aura sprites onto offscreen canvases (`{ alpha: false }`), and switched the pickpocketing needle to GPU-composited `transform: translate3d(...)`.
 
-**Level Up Celebration — Learned & Trainable Skill Highlights**
+### Level Up Celebration — Learned & Trainable Skill Highlights
 - **New Skills Learned Banner**: When a character levels up and automatically unlocks new abilities (such as Path's `Oakbreaker`, `Soothing Aura`, and level-unlocked Holy Spells, or Pemberton's `House Banner`), the post-battle Level Up modal now updates its title to `★ LEVEL UP & NEW SKILL LEARNED! ★` and displays a highlighted gold callout (`★ NEW SKILL(S) LEARNED! ★`) listing the newly unlocked skills.
 - **New Training Available Banner**: When leveling up meets the level requirement for unlearned or un-upgraded trainable skills (Brent's Hunter Ward Arts and `Silver Lunge` upgrades, Path's `Oakbreaker` upgrades, and Llew brothers' skill upgrades), a green callout (`✦ NEW TRAINING AVAILABLE! ✦`) lists the newly eligible training options with a reminder to visit a Hunter Trainer.
 - **Updated Summary Messaging**: The Level Up celebration intro text adapts dynamically depending on whether new skills were learned or new training became available.
