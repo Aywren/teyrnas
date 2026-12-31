@@ -2282,7 +2282,14 @@ export class UIController {
         title: string;
         text: string;
         rewards: string[];
-        levelUps?: Array<{ name: string; oldLevel: number; newLevel: number; gains: string[] }>;
+        levelUps?: Array<{
+          name: string;
+          oldLevel: number;
+          newLevel: number;
+          gains: string[];
+          learnedSkills?: string[];
+          trainableSkills?: string[];
+        }>;
       }) => {
         this.closeDialogue();
         if (res.victory && res.levelUps && res.levelUps.length > 0) {
@@ -2343,7 +2350,14 @@ export class UIController {
   }
 
   private showLevelUpCelebration(
-    levelUps: Array<{ name: string; oldLevel: number; newLevel: number; gains: string[] }>
+    levelUps: Array<{
+      name: string;
+      oldLevel: number;
+      newLevel: number;
+      gains: string[];
+      learnedSkills?: string[];
+      trainableSkills?: string[];
+    }>
   ): void {
     this.resultOpen = true;
     audioManager.playLevelUpFanfare();
@@ -2354,7 +2368,13 @@ export class UIController {
       names.length > 1
         ? `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`
         : names[0] ?? 'Party';
-    this.resultTitle.textContent = levelUps.length > 1 ? '✦ PARTY LEVEL UP! ✦' : '✦ LEVEL UP! ✦';
+    const anyLearned = levelUps.some((l) => (l.learnedSkills?.length ?? 0) > 0);
+    const anyTrainable = levelUps.some((l) => (l.trainableSkills?.length ?? 0) > 0);
+    this.resultTitle.textContent = anyLearned
+      ? '★ LEVEL UP & NEW SKILL LEARNED! ★'
+      : levelUps.length > 1
+        ? '✦ PARTY LEVEL UP! ✦'
+        : '✦ LEVEL UP! ✦';
     this.resultText.innerHTML = '';
     this.resultText.scrollTop = 0;
 
@@ -2362,8 +2382,13 @@ export class UIController {
     intro.className = 'result-narrative';
     intro.style.textAlign = 'center';
     intro.style.marginBottom = '10px';
+    const introSub = anyLearned
+      ? `${headlineNames} grew stronger and mastered important new abilities!`
+      : anyTrainable
+        ? `${headlineNames} grew stronger—new skill training is now available!`
+        : `${headlineNames} grew stronger—new resolve awakens!`;
     intro.innerHTML =
-      `<div class="result-line" style="font-style:italic;color:#6b4118;">${headlineNames} grew stronger—new resolve awakens!</div>`;
+      `<div class="result-line" style="font-style:italic;color:#6b4118;">${introSub}</div>`;
     this.resultText.appendChild(intro);
 
     const list = document.createElement('div');
@@ -2395,6 +2420,34 @@ export class UIController {
         chipRow.appendChild(chip);
       }
       card.appendChild(chipRow);
+
+      if (lu.learnedSkills && lu.learnedSkills.length > 0) {
+        const learnedBox = document.createElement('div');
+        learnedBox.style.cssText =
+          'margin-top:9px;padding:8px 11px;border-radius:8px;' +
+          'background:linear-gradient(135deg,#fff4c2 0%,#ffe082 100%);' +
+          'border:2px solid #c97b16;color:#5c1a0a;' +
+          'box-shadow:0 2px 8px rgba(180,105,12,0.22);';
+        learnedBox.innerHTML =
+          `<div style="font-weight:800;font-size:12.5px;letter-spacing:0.04em;color:#8a2114;margin-bottom:3px;">★ NEW SKILL${lu.learnedSkills.length > 1 ? 'S' : ''} LEARNED! ★</div>` +
+          `<div style="font-weight:700;font-size:13.5px;color:#3d1607;">${lu.learnedSkills.join(' • ')}</div>`;
+        card.appendChild(learnedBox);
+      }
+
+      if (lu.trainableSkills && lu.trainableSkills.length > 0) {
+        const trainBox = document.createElement('div');
+        trainBox.style.cssText =
+          'margin-top:8px;padding:8px 11px;border-radius:8px;' +
+          'background:linear-gradient(135deg,#e9f7ee 0%,#ccead6 100%);' +
+          'border:2px solid #2e7d4f;color:#143d25;' +
+          'box-shadow:0 2px 6px rgba(32,96,58,0.16);';
+        trainBox.innerHTML =
+          `<div style="font-weight:800;font-size:12.5px;letter-spacing:0.04em;color:#1d5c37;margin-bottom:3px;">✦ NEW TRAINING AVAILABLE! ✦</div>` +
+          `<div style="font-weight:700;font-size:13px;color:#113620;">${lu.trainableSkills.join(' • ')}</div>` +
+          `<div style="font-size:11.5px;color:#27593b;margin-top:2px;">Visit a Hunter Trainer to train ${lu.trainableSkills.length > 1 ? 'these skills' : 'this skill'}!</div>`;
+        card.appendChild(trainBox);
+      }
+
       list.appendChild(card);
     }
     this.resultText.appendChild(list);

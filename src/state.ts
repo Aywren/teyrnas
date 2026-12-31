@@ -5975,7 +5975,14 @@ public unequipTrinket(member: PartyMemberId): boolean {
     pathLeveledUp: boolean;
     newLevel: number;
     pathNewLevel: number;
-    levelUps: Array<{ name: string; oldLevel: number; newLevel: number; gains: string[] }>;
+    levelUps: Array<{
+      name: string;
+      oldLevel: number;
+      newLevel: number;
+      gains: string[];
+      learnedSkills?: string[];
+      trainableSkills?: string[];
+    }>;
   } {
     const maxLv = GameStateStore.MAX_LEVEL;
     const isLlew = this.isLlewPartyActive();
@@ -6102,7 +6109,66 @@ public unequipTrinket(member: PartyMemberId): boolean {
     }
 
     const isHearthguard = this.isHearthguardPartyActive();
-    const levelUps: Array<{ name: string; oldLevel: number; newLevel: number; gains: string[] }> = [];
+    const collectLevelSkillUnlocks = (
+      role: 'brent' | 'path' | 'pemberton' | 'orion' | 'hawke' | 'sullivan' | 'lady_llew',
+      oldLv: number,
+      newLv: number
+    ): { learnedSkills: string[]; trainableSkills: string[] } => {
+      const learnedSkills: string[] = [];
+      const trainableSkills: string[] = [];
+      if (newLv <= oldLv) return { learnedSkills, trainableSkills };
+      if (role === 'brent') {
+        for (const art of HUNTER_WARD_ARTS) {
+          if (!this.learnedHunterWards.has(art.id) && oldLv < art.minLevel && newLv >= art.minLevel) {
+            trainableSkills.push(art.name);
+          }
+        }
+        for (const tier of SILVER_LUNGE_UPGRADES) {
+          if (tier.rank > this.silverLungeRank && oldLv < tier.minLevel && newLv >= tier.minLevel) {
+            trainableSkills.push(tier.shortTitle);
+          }
+        }
+      } else if (role === 'path') {
+        if (oldLv < PATH_CORE_SKILL_UNLOCKS.oakbreaker && newLv >= PATH_CORE_SKILL_UNLOCKS.oakbreaker) {
+          learnedSkills.push('Oakbreaker');
+        }
+        if (oldLv < PATH_CORE_SKILL_UNLOCKS.soothe && newLv >= PATH_CORE_SKILL_UNLOCKS.soothe) {
+          learnedSkills.push('Soothing Aura');
+        }
+        for (const sp of PATH_HOLY_SPELLS) {
+          const alreadyFromBook = Boolean(sp.unlockSpellbookId && this.recoveredSpellbooks.has(sp.unlockSpellbookId));
+          if (!alreadyFromBook && oldLv < sp.unlockLevel && newLv >= sp.unlockLevel) {
+            learnedSkills.push(sp.name);
+          }
+        }
+        for (const tier of OAKBREAKER_UPGRADES) {
+          if (tier.rank > this.oakbreakerRank && oldLv < tier.minLevel && newLv >= tier.minLevel) {
+            trainableSkills.push(tier.shortTitle);
+          }
+        }
+      } else if (role === 'pemberton' || role === 'orion' || role === 'hawke') {
+        if (role === 'pemberton' && oldLv < LLEW_PARTY_SKILL_UNLOCKS.llew_pem_banner && newLv >= LLEW_PARTY_SKILL_UNLOCKS.llew_pem_banner) {
+          learnedSkills.push('House Banner');
+        }
+        for (const skillId of LLEW_SKILL_ORDER) {
+          const curRank = this.llewSkillRanks[skillId] ?? 0;
+          for (const tier of LLEW_SKILL_UPGRADES[skillId]) {
+            if (tier.brother === role && tier.rank > curRank && oldLv < tier.minLevel && newLv >= tier.minLevel) {
+              trainableSkills.push(tier.shortTitle);
+            }
+          }
+        }
+      }
+      return { learnedSkills, trainableSkills };
+    };
+    const levelUps: Array<{
+      name: string;
+      oldLevel: number;
+      newLevel: number;
+      gains: string[];
+      learnedSkills?: string[];
+      trainableSkills?: string[];
+    }> = [];
     if (brentLeveledUp) {
       const gains: string[] = [];
       if (this.stats.maxHp > brentBefore.maxHp) gains.push(`+${this.stats.maxHp - brentBefore.maxHp} Max HP`);
@@ -6110,11 +6176,14 @@ public unequipTrinket(member: PartyMemberId): boolean {
       if (this.stats.maxSp > brentBefore.maxSp) gains.push(`+${this.stats.maxSp - brentBefore.maxSp} Max SP`);
       if (this.stats.atk > brentBefore.atk) gains.push(`+${this.stats.atk - brentBefore.atk} ATK`);
       if (this.stats.def > brentBefore.def) gains.push(`+${this.stats.def - brentBefore.def} DEF`);
+      const role1 = isHearthguard ? 'sullivan' : isLlew ? 'pemberton' : 'brent';
+      const skills1 = collectLevelSkillUnlocks(role1, brentOldLv, this.stats.level);
       levelUps.push({
         name: isHearthguard ? 'Sullivan' : isLlew ? 'Pemberton' : 'Brent',
         oldLevel: brentOldLv,
         newLevel: this.stats.level,
         gains,
+        ...skills1,
       });
     }
     if (this.stats.level > brentOldLv) {
@@ -6131,11 +6200,14 @@ public unequipTrinket(member: PartyMemberId): boolean {
       if (!isLlew && !isHearthguard && this.companion.healPower > pathBefore.healPower) {
         gains.push(`+${this.companion.healPower - pathBefore.healPower} Heal Power`);
       }
+      const role2 = isHearthguard ? 'pemberton' : isLlew ? 'orion' : 'path';
+      const skills2 = collectLevelSkillUnlocks(role2, pathOldLv, this.companion.level);
       levelUps.push({
         name: isHearthguard ? 'Pemberton' : isLlew ? 'Orion' : 'Path',
         oldLevel: pathOldLv,
         newLevel: this.companion.level,
         gains,
+        ...skills2,
       });
     }
     const thirdActive =
@@ -6151,11 +6223,14 @@ public unequipTrinket(member: PartyMemberId): boolean {
       if (!isLlew && !isHearthguard && this.sullivan.resonancePower > sulBefore.resonancePower) {
         gains.push(`+${this.sullivan.resonancePower - sulBefore.resonancePower} Resonance`);
       }
+      const role3 = isHearthguard ? 'lady_llew' : isLlew ? 'hawke' : 'sullivan';
+      const skills3 = collectLevelSkillUnlocks(role3, sulOldLv, this.sullivan.level);
       levelUps.push({
         name: isHearthguard ? 'Lady Llew' : isLlew ? 'Hawke' : 'Sullivan',
         oldLevel: sulOldLv,
         newLevel: this.sullivan.level,
         gains,
+        ...skills3,
       });
     }
 
@@ -6207,11 +6282,13 @@ public unequipTrinket(member: PartyMemberId): boolean {
           if (b.unit.maxSp > before.maxSp) gains.push(`+${b.unit.maxSp - before.maxSp} Max SP`);
           if (b.unit.atk > before.atk) gains.push(`+${b.unit.atk - before.atk} ATK`);
           if (b.unit.def > before.def) gains.push(`+${b.unit.def - before.def} DEF`);
+          const broSkills = collectLevelSkillUnlocks(b.id, oldLv, b.unit.level);
           levelUps.push({
             name: b.label,
             oldLevel: oldLv,
             newLevel: b.unit.level,
             gains,
+            ...broSkills,
           });
         }
       }
@@ -6233,7 +6310,14 @@ public unequipTrinket(member: PartyMemberId): boolean {
     pathLeveledUp: boolean;
     newLevel: number;
     pathNewLevel: number;
-    levelUps: Array<{ name: string; oldLevel: number; newLevel: number; gains: string[] }>;
+    levelUps: Array<{
+      name: string;
+      oldLevel: number;
+      newLevel: number;
+      gains: string[];
+      learnedSkills?: string[];
+      trainableSkills?: string[];
+    }>;
     questJustCompleted: boolean;
     dungeonClearedName: string | null;
     secretBossJustSlain: boolean;
