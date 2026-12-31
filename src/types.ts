@@ -1859,6 +1859,7 @@ export interface GameHandle {
   startReunionTest?(): void;
   startFinalBattleSaveSpot?(): void;
   startFinalBattlePostBattle4?(): void;
+  startRedStoryStarwellCoastTest?(): void;
   startRedStoryBreachAftermathTest?(): void;
   startFinStory1Test?(): void;
   startFinStory5Test?(): void;

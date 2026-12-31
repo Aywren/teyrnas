@@ -793,6 +793,40 @@ async function boot(): Promise<void> {
         postBattlePart4: true,
       });
     },
+    startRedStoryStarwellCoastTest() {
+      game.scene.stop('TitleScene');
+      game.scene.stop('OverworldScene');
+      game.scene.stop('InteriorScene');
+      game.scene.stop('ManorScene');
+      game.scene.stop('LlewMansionScene');
+      game.scene.stop('BranwenHomeScene');
+      game.scene.stop('HorseRaceScene');
+      game.scene.stop('SouthernRoadScene');
+      game.scene.stop('SouthernCoastScene');
+      game.scene.stop('MemorySanctuaryScene');
+      game.scene.stop('PrototypeRealmScene');
+      game.scene.stop('RedStoryScene');
+      game.scene.stop('DungeonScene');
+      game.scene.stop('BattleScene');
+      game.scene.stop('FinalBattleScene');
+      gameStore.setFinalBattleDebugLevel20();
+      gameStore.prepareFinalBattleSixParty();
+      gameStore.restorePostFinalBattleMStoryParty();
+      gameStore.seenStoryBeats.add('red_story_started');
+      gameStore.seenStoryBeats.add('coast_arrival_intro_seen');
+      gameStore.seenStoryBeats.delete('red_story_2_done');
+      gameStore.seenStoryBeats.delete('red_story_3_done');
+      gameStore.seenStoryBeats.delete('red_story_4_done');
+      gameStore.seenStoryBeats.delete('red_story_breach_done');
+      gameStore.quest.nickJoined = true;
+      gameStore.crimsonDuskActive = true;
+      gameStore.crimsonDuskTimer = 0;
+      game.scene.start('SouthernCoastScene', {
+        spawnPos: { x: 5420, y: 3120 },
+        facing: 'up',
+        encounterCooldown: 1.5,
+      });
+    },
     startRedStoryBreachAftermathTest() {
       game.scene.stop('TitleScene');
       game.scene.stop('OverworldScene');

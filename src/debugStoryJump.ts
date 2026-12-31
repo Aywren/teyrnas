@@ -147,6 +147,7 @@ export function openDebugStoryJump(): void {
         <button type="button" class="btn-secondary dbg-story-btn" data-jump="reunion_1_test" style="text-align:left;padding:8px 10px;font-size:12.5px;border-color:#2e6b4e;color:#1b4733;font-weight:700;">✦ Test • Reunion 1 Cutscene</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="final_battle_save_spot" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Final Battle • Save Spot (All Lv. 20)</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="final_battle_part4" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Final Battle 4 • Post-Battle Cutscene</button>
+        <button type="button" class="btn-primary dbg-story-btn" data-jump="red_starwell_coast" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Red Story • Outside Sunken Starwell</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="red_breach_aftermath" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Red Story • Starwell Breach Aftermath</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="fin_story_1" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Epilogue • Branwen Home</button>
         <button type="button" class="btn-primary dbg-story-btn" data-jump="fin_story_5" style="text-align:left;padding:8px 10px;font-size:12.5px;font-weight:700;">★ Epilogue 5 • Stellmere & Starwell</button>
@@ -228,6 +229,8 @@ export function openDebugStoryJump(): void {
           g.startFinalBattleSaveSpot?.();
         } else if (jump === 'final_battle_part4') {
           g.startFinalBattlePostBattle4?.();
+        } else if (jump === 'red_starwell_coast') {
+          g.startRedStoryStarwellCoastTest?.();
         } else if (jump === 'red_breach_aftermath') {
           g.startRedStoryBreachAftermathTest?.();
         } else if (jump === 'fin_story_1') {

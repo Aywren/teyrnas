@@ -1176,6 +1176,10 @@ export class GameStateStore {
   public llewSkillRanks: LlewSkillRankMap = { ...DEFAULT_LLEW_SKILL_RANKS };
   public recoveredSpellbooks: Set<string> = new Set();
   public exploredMapCells: Set<number> = new Set();
+  public exploredSouthRoadCells: Set<number> = new Set();
+  public southRoadPos: { x: number; y: number } = { x: 4200, y: 420 };
+  public exploredSouthCoastCells: Set<number> = new Set();
+  public southCoastPos: { x: number; y: number } = { x: 4200, y: 420 };
   public worldMapRivers: Array<{
     name: string;
     width: number;
@@ -4405,6 +4409,7 @@ export class GameStateStore {
     return Math.min(100,Math.round(this.exploredSouthRoadCells.size/4608*100))
   }
   revealSouthCoastAround(r,e,t=1350) {
+    if (!this.exploredSouthCoastCells) this.exploredSouthCoastCells = new Set();
     let i=SOUTH_WORLD_SPAN_X/48,o=SOUTH_WORLD_HEIGHT/64,d=r-SOUTH_WORLD_MIN_X,u=Math.max(0,Math.floor((d-t)/i)),h=Math.min(47,Math.floor((d+t)/i)),c=Math.max(0,Math.floor((e-t)/o)),p=Math.min(63,Math.floor((e+t)/o)),m=!1;
     for(let f=c;
     f<=p;
@@ -4425,10 +4430,12 @@ export class GameStateStore {
     return m
   }
   isSouthCoastRevealed(r,e) {
+    if (!this.exploredSouthCoastCells) this.exploredSouthCoastCells = new Set();
     let n=Math.max(0,Math.min(47,Math.floor((r-SOUTH_WORLD_MIN_X)/SOUTH_WORLD_SPAN_X*48))),i=Math.max(0,Math.min(63,Math.floor(e/SOUTH_WORLD_HEIGHT*64)));
     return this.exploredSouthCoastCells.has(i*48+n)
   }
   getSouthCoastExploredPercent() {
+    if (!this.exploredSouthCoastCells) this.exploredSouthCoastCells = new Set();
     return Math.min(100,Math.round(this.exploredSouthCoastCells.size/3072*100))
   }
   isMapRevealed(r,e) {
