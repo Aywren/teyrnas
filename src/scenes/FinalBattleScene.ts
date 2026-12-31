@@ -1143,7 +1143,7 @@ export class FinalBattleScene extends Phaser.Scene {
           if (!this.scene.isActive('FinalBattleScene')) return;
           // Step 17: Sullivan drops to starlight_sullivan_hurt_kneeling
           if (this.textures.exists('starlight_sullivan_hurt_kneeling')) {
-            sulSp.stop();
+            sulSp.anims?.stop();
             sulSp.setTexture('starlight_sullivan_hurt_kneeling');
             sulSp.setScale((124 * unitScale) / (sulSp.height || 640));
           }
@@ -1244,7 +1244,7 @@ export class FinalBattleScene extends Phaser.Scene {
                   // Step 24: Pemberton weakens and drops to pemberton_crimson_kneel_repent & bleeds particles
                   pemBleeding = true;
                   if (this.textures.exists('pemberton_crimson_kneel_repent')) {
-                    pemSp.stop();
+                    pemSp.anims?.stop();
                     pemSp.setTexture('pemberton_crimson_kneel_repent').setFlipX(false);
                     pemSp.setScale((124 * unitScale) / (pemSp.height || 640));
                   }
