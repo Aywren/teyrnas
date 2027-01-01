@@ -10,8 +10,6 @@
 - **Character-Specific Resolve Surge Banter**: All Resolve Surge skills now show character- and skill-specific banter in talk bubbles rather than combat result summaries.
 - **Enemy-Only Battle Log Box**: Character banter is filtered out of the bottom UI box (`#battle-log`) so it focuses on enemy information, intent, and combat outcomes.
 
-**Combat Bug Fix**
-- **Sullivan AOE vs. Young Nick (`XVII. THE STAR`)**: Fixed `dealToTarget` in Hearthguard mode to pass `isAoE` through to `dealDamageToEnemy`, ensuring Sullivan's AOE skills properly shatter Young Nick's `XVII. THE STAR` mechanic.
 
 **December 31, 2026**
 
