@@ -11505,6 +11505,21 @@ export class PrototypeRealmScene extends Phaser.Scene {
                                   const medallionArt1 = 'assets/backgrounds/cutscene_pemberton_medallion.jpg';
                                   const medallionArt2 = 'assets/backgrounds/cutscene_pemberton_medallion_part2.jpg';
 
+                                  const applyCrimsonTransformVisuals = () => {
+                                    if (gameStore.seenStoryBeats.has('pemberton_crimson_transformed')) return;
+                                    // Swap Pemberton to his transformed crimson sprite BEHIND THE SCENES when the crimson flare hits (or if cutscene is skipped)
+                                    gameStore.seenStoryBeats.add('pemberton_crimson_transformed');
+                                    this.playerFacing = 'down';
+                                    this.applyPartyFacing(this.player, 'lead', 'down', false, false);
+                                    if (this.pembertonCrimsonAura) {
+                                      this.pembertonCrimsonAura
+                                        .setPosition(this.player.x, this.player.y - 54)
+                                        .setDepth(this.player.y - 1)
+                                        .setAlpha(0.62);
+                                    }
+                                    audioManager.playBgm('greaves_binding', true);
+                                  };
+
                                   gameEvents.emit('ui:play-cutscene', {
                                     panels: [
                                       {
@@ -11523,22 +11538,13 @@ export class PrototypeRealmScene extends Phaser.Scene {
                                         text:
                                           'Suddenly the geometric etchings flare blinding crimson! Searing red magic erupts from the medallion and surges up Pemberton\'s arm, whipping his hair back in a gale as glowing scarlet veins crawl across his temples and his eyes ignite like burning coals!',
                                         onShow: () => {
-                                          // Swap Pemberton to his transformed crimson sprite BEHIND THE SCENES when the crimson flare hits
-                                          gameStore.seenStoryBeats.add('pemberton_crimson_transformed');
-                                          this.playerFacing = 'down';
-                                          this.applyPartyFacing(this.player, 'lead', 'down', false, false);
-                                          if (this.pembertonCrimsonAura) {
-                                            this.pembertonCrimsonAura
-                                              .setPosition(this.player.x, this.player.y - 54)
-                                              .setDepth(this.player.y - 1)
-                                              .setAlpha(0.62);
-                                          }
-                                          audioManager.playBgm('greaves_binding', true);
+                                          applyCrimsonTransformVisuals();
                                         },
                                       },
                                     ],
                                     finishLabel: 'Continue',
                                     onComplete: () => {
+                                      applyCrimsonTransformVisuals();
                                       // Step 4: Cutscene closes to reveal already-transformed Crimson Pemberton; Hawke & Orion back away in utter shock and terror!
                                       this.dialogueOpen = true;
                                       this.choreographedWalkActive = true;
