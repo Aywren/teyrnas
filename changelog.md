@@ -1,3 +1,18 @@
+**January 1, 2027**
+
+### Release Notes (`04140cd`)
+
+**Battle Talk Bubbles & Banter System**
+- **In-World Talk Bubbles Above Speakers**: Moved character battle banter out of the bottom battle log box and into compact, high-contrast speech bubbles positioned above each speaking character's head (with speaker-tinted borders, directional tails, and safe clamping away from the top HUD and bottom command bar).
+- **Waiting-Turn ("Ready") Bubbles**: Characters awaiting player input now display their turn-prompt banter in a persistent talk bubble above their head until a battle selection is made, including the character acting first at the start of battle.
+- **Post-Return Attack & Casting Banter**: Attack banter (including normal strikes, Llew Trio/Merged/Final actions, Path's spells, Sullivan's casting skills, and Resolve Surges) now appears after the character returns to their home position and remains visible long enough to read (`4.2s–6.8s`).
+- **Multi-Speaker & Rival Banter**: Multi-line banter exchanges (such as brothers responding to each other, Brotherhood Chains, Final Fight Llew Chains, opening/victory exchanges, hit reactions, and Llew brothers acting as rival enemies) now split per speaker and render simultaneous bubbles with automatic overlap avoidance.
+- **Character-Specific Resolve Surge Banter**: All Resolve Surge skills now show character- and skill-specific banter in talk bubbles rather than combat result summaries.
+- **Enemy-Only Battle Log Box**: Character banter is filtered out of the bottom UI box (`#battle-log`) so it focuses on enemy information, intent, and combat outcomes.
+
+**Combat Bug Fix**
+- **Sullivan AOE vs. Young Nick (`XVII. THE STAR`)**: Fixed `dealToTarget` in Hearthguard mode to pass `isAoE` through to `dealDamageToEnemy`, ensuring Sullivan's AOE skills properly shatter Young Nick's `XVII. THE STAR` mechanic.
+
 **December 31, 2026**
 
 Here are the full release notes:
