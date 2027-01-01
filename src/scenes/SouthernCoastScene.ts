@@ -4778,10 +4778,12 @@ export class SouthernCoastScene extends Phaser.Scene {
     this.refreshStrongholdBarrierVisuals();
 
     // L Story Convergence: visibly spawn Brent & Path crouched behind the cliffside rocks outside Gray's Seaward Stronghold
-    // once Pemberton has been taken (so Orion & Hawke spot them immediately as they approach the Stronghold!)
+    // once Pemberton has been taken (only when B Story hasn't been completed yet; if B Story is already complete,
+    // the M Story handoff happens after speaking with Harbor Master Owen in Saltport Harbor)
     const showCrouchingHunters =
       isLlewParty &&
       gameStore.isPembertonAbsent() &&
+      !gameStore.hasCompletedBStory() &&
       !gameStore.seenStoryBeats.has('llew_stronghold_convergence_seen');
     let crouchBrentSh: Phaser.GameObjects.Image | null = null;
     let crouchBrentSp: Phaser.GameObjects.Sprite | null = null;
