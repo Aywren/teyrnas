@@ -908,6 +908,34 @@ export class BattleScene extends Phaser.Scene {
   private hasteBonusUsedThisTurn = false;
   private resizeHandler: (() => void) | null = null;
   private idleLogTimer: Phaser.Time.TimerEvent | null = null;
+  private activeTalkBubbles = new Map<
+    string,
+    {
+      key: string;
+      speaker: string;
+      container: Phaser.GameObjects.Container;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      isReady: boolean;
+      fadeTimer?: Phaser.Time.TimerEvent;
+    }
+  >();
+  private pendingActionBanter: Array<{
+    speaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy';
+    text: string;
+  }> = [];
   private preBattlePartyState: {
     brentHp: number;
     brentMp: number;
@@ -1255,6 +1283,8 @@ export class BattleScene extends Phaser.Scene {
     this.finalBattleAddExtraHomes = [];
     this.finalBattleAddBubble = null;
     this.finalBattleLastBubbleLine = '';
+    this.activeTalkBubbles.clear();
+    this.pendingActionBanter = [];
 
     // Apply start-of-battle Campfire Meal, Alchemy Elixir & Tarot Omen blessings if active
     const meal = gameStore.activeMealBuff;
@@ -2887,6 +2917,8 @@ export class BattleScene extends Phaser.Scene {
     gameEvents.on('debug:resolve-changed', onDebugResolveChanged);
 
     this.events.once('shutdown', () => {
+      this.clearAllTalkBubbles();
+      this.pendingActionBanter = [];
       if (this.pendingResultTimer) {
         this.pendingResultTimer.remove(false);
         this.pendingResultTimer = null;
@@ -3007,6 +3039,7 @@ export class BattleScene extends Phaser.Scene {
       this.logText = `${openingNotes.join(' • ')}\n${this.logText}`;
       this.emitSnapshot();
     }
+    this.time.delayedCall(420, () => this.showOpeningBanterBubbles());
     if (!this.soloNickReunion && gameStore.partyHasClockworkEffect('first_strike')) {
       this.time.delayedCall(380, () => {
         if (this.exitingBattle || !this.scene.isActive() || this.turn === 'victory' || this.turn === 'defeat') return;
@@ -4674,6 +4707,41 @@ export class BattleScene extends Phaser.Scene {
       .replace(/\bCutlass\b/g, 'Pem');
   }
 
+  private filterBoxLogText(raw: string): string {
+    const trimmed = (raw ?? '').trim();
+    if (!trimmed) return '';
+    const kept: string[] = [];
+    for (const line of trimmed.split('\n')) {
+      const l = line.trim();
+      if (!l) continue;
+      // If a line has quoted character banter, keep only any trailing combat stats like "(Ember Ward: -35% ...)"
+      if (/"[^"]*"/.test(l)) {
+        const parenMatch = l.match(/\(([^)]{12,})\)\s*$/);
+        if (parenMatch && parenMatch[1]) {
+          kept.push(parenMatch[1].trim());
+        }
+        continue;
+      }
+      // Drop pure character-posing opening/turn-prompt narration lines that belong to talk bubbles
+      if (
+        /^(All six stand shoulder to shoulder|Nick tightens his grip on his war scythe|Nick steps forward alone)/i.test(
+          l
+        )
+      ) {
+        continue;
+      }
+      kept.push(l);
+    }
+    if (kept.length > 0) return kept.join('\n');
+    if (this.damageLogText) return '';
+    const enemyName = this.soloNickReunion
+      ? this.getSoloNickReunionBossName()
+      : this.finalBattleSixParty && this.finalBattleEclipsedForm
+        ? this.getFinalBattleEclipsedSpec(this.finalBattleEclipsedForm).name
+        : this.enemyTemplate.name;
+    return this.enemyIntent ? `${enemyName}: ${this.localizeBattleText(this.enemyIntent)}` : `${enemyName} stands before the party.`;
+  }
+
   private emitSnapshot(): void {
     this.syncAggregateEnemyState();
     this.updateActiveGlowPosition();
@@ -4907,7 +4975,7 @@ export class BattleScene extends Phaser.Scene {
                 : null,
           }
         : null,
-      logText: this.localizeBattleText(this.logText),
+      logText: this.filterBoxLogText(this.localizeBattleText(this.logText)),
       damageText: this.damageLogText ? this.localizeBattleText(this.damageLogText) : undefined,
       stats: { ...gameStore.stats },
       companion: { ...gameStore.companion },
@@ -5304,6 +5372,17 @@ export class BattleScene extends Phaser.Scene {
 
     this.turn = 'busy';
     this.logText = `★ BROTHERHOOD CHAIN — ${spec.name}!\n${spec.banter}`;
+    const chainCallouts: Record<'brent' | 'path' | 'sullivan', string> = {
+      brent: '"Right on cue—for House Llew!"',
+      path: '"I\'ll shatter their guard—strike!"',
+      sullivan: '"Leave the finishing arc to me!"',
+    };
+    this.queueMultiActionBanter(
+      orderedParticipants.map((pid, idx) => ({
+        speaker: pid,
+        text: idx === orderedParticipants.length - 1 ? spec.banter : chainCallouts[pid],
+      }))
+    );
     this.emitSnapshot();
     audioManager.playBrotherhoodChainConfirm();
 
@@ -5781,6 +5860,7 @@ export class BattleScene extends Phaser.Scene {
             onComplete: () => {
               sp.setPosition(home.x, home.y).setScale(lockedScale).setFlipX(true).setDepth(getBaseDepth(pid));
               if (sh) sh.setPosition(home.x, home.y - 4);
+              this.flushPendingActionBanter();
             },
           });
         });
@@ -5895,6 +5975,17 @@ export class BattleScene extends Phaser.Scene {
 
     this.turn = 'busy';
     this.logText = `★ BROTHERHOOD CHAIN — ${meta.name}!\n${meta.banter}`;
+    const mergedChainCallouts: Record<'brent' | 'path' | 'sullivan', string> = {
+      brent: '"Watch this—House Llew as one!"',
+      path: '"Breaking through—together!"',
+      sullivan: '"Carve the opening—now!"',
+    };
+    this.queueMultiActionBanter(
+      meta.participants.map((pid, idx) => ({
+        speaker: pid,
+        text: idx === meta.participants.length - 1 ? meta.banter : mergedChainCallouts[pid],
+      }))
+    );
     this.emitSnapshot();
     audioManager.playBrotherhoodChainConfirm();
 
@@ -6065,6 +6156,7 @@ export class BattleScene extends Phaser.Scene {
             onComplete: () => {
               sp.setScale(lockedScale).setFlipX(true);
               if (sh) sh.setPosition(home.x, home.y - 4);
+              this.flushPendingActionBanter();
             },
           });
         });
@@ -6195,6 +6287,7 @@ export class BattleScene extends Phaser.Scene {
             onComplete: () => {
               sp.setScale(lockedScale).setFlipX(true);
               if (sh) sh.setPosition(home.x, home.y - 4);
+              this.flushPendingActionBanter();
             },
           });
         }
@@ -6248,6 +6341,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.turn = 'busy';
     this.logText = banter;
+    this.queueActionBanter(actor, banter);
     this.emitSnapshot();
 
     const hawkeTravel = gameStore.isHawkeTravelOutfitActive();
@@ -6358,6 +6452,7 @@ export class BattleScene extends Phaser.Scene {
             onComplete: () => {
               sp.setScale(lockedScale).setFlipX(true);
               if (sh) sh.setPosition(home.x, home.y - 4);
+              this.flushPendingActionBanter();
             },
           });
         }
@@ -6417,6 +6512,7 @@ export class BattleScene extends Phaser.Scene {
           ? 'Orion roars with unstoppable momentum, heaving his war axe skyward: "Shatter-Cleaver Surge—break right through!"'
           : 'Hawke drives his greatsword down in a radiant shockwave: "Aegis Breaker! Watch the line hold!"';
 
+    this.queueActionBanter(actor, banter);
     audioManager.playSfx(sfx);
     this.cameras.main.flash(240, 255, 224, 152);
     this.playResolveSurgeIntro(actor, surgeTitle, tint, hexColor, 0x1e1424, 1200);
@@ -6511,6 +6607,7 @@ export class BattleScene extends Phaser.Scene {
             onComplete: () => {
               sp.setScale(lockedScale).setFlipX(true);
               if (sh) sh.setPosition(home.x, home.y - 4);
+              this.flushPendingActionBanter();
             },
           });
         }
@@ -6614,6 +6711,7 @@ export class BattleScene extends Phaser.Scene {
     this.damageLogText = `${spec.title} bolsters ${recipientName}'s morale (${gainText})!`;
 
     this.gainResolve('brent', 20);
+    this.showTalkBubble('pemberton', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(1800, () => this.advanceAfterHeroAction('brent'));
   }
@@ -6671,6 +6769,7 @@ export class BattleScene extends Phaser.Scene {
         : `${spec.title} steadies House Llew's morale!`;
 
     this.gainResolve('brent', 24);
+    this.showTalkBubble('pemberton', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(2000, () => this.advanceAfterHeroAction('brent'));
   }
@@ -6719,6 +6818,7 @@ export class BattleScene extends Phaser.Scene {
         : `${spec.title} fires up the brothers (Stamina already full)!`;
 
     this.gainResolve('path', 20);
+    this.showTalkBubble('orion', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(1800, () => this.advanceAfterHeroAction('path'));
   }
@@ -6763,6 +6863,7 @@ export class BattleScene extends Phaser.Scene {
     this.damageLogText = `${spec.title} shrouds the party (+${evadePct}% evasion, -${dmgReducePct}% foe damage & ${reflectPct}% counter-reflect for ${turns} rounds)!`;
 
     this.gainResolve('sullivan', 20);
+    this.showTalkBubble('hawke', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(1800, () => this.advanceAfterHeroAction('sullivan'));
   }
@@ -6867,6 +6968,7 @@ export class BattleScene extends Phaser.Scene {
             `★ RESOLVE SURGE: ${surgeName}! Hawke's cloak snaps wide as he drives his blade down: "Orion, watch the rebound—Path, keep us standing!"`,
             `★ RESOLVE SURGE: ${surgeName}! Hawke flashes a razor-sharp smirk: "Learned a few tricks since the cellar—AEGIS BREAKER!"`,
           ]);
+      this.queueActionBanter(bro, this.logText);
       this.emitSnapshot();
       const spec = getMergedVisualSpec(bro);
       animateMergedLeapToCenter(
@@ -6921,6 +7023,7 @@ export class BattleScene extends Phaser.Scene {
             'Hawke angles his greatsword in a tight ward: "Holding the flank—watch their next move, Branwen!"',
             'Hawke drops into a low, measured guard: "Let them swing first—then we punish the opening."',
           ]);
+      this.queueActionBanter(bro, this.logText);
       this.emitSnapshot();
       this.time.delayedCall(620, finishTurn);
       return;
@@ -7699,6 +7802,23 @@ export class BattleScene extends Phaser.Scene {
         : isTriple
           ? `★ 3-BROTHER CHAIN: ${comboName}! All three Llew brothers surge forward in unison!`
           : `★ 2-BROTHER CHAIN: ${comboName}! House Llew strikes as one!`;
+    const finalChainBanter: Record<'pemberton' | 'orion' | 'hawke', string> = hasCrimsonPem
+      ? {
+          pemberton: '"Crimson steel—House Llew strikes as one!"',
+          orion: '"Look at that scarlet storm—no guard survives that!"',
+          hawke: '"That crimson flare makes our blades unstoppable!"',
+        }
+      : {
+          pemberton: '"Clean synchronization—just like we drilled!"',
+          orion: '"Cragbreaker Tandem—nobody stands after that!"',
+          hawke: '"Twin steel and heavy iron—right through the gap!"',
+        };
+    this.queueMultiActionBanter(
+      participants.map((pid) => ({
+        speaker: pid,
+        text: finalChainBanter[pid],
+      }))
+    );
     this.emitSnapshot();
     audioManager.playBrotherhoodChainConfirm();
 
@@ -7706,6 +7826,7 @@ export class BattleScene extends Phaser.Scene {
     const onBrotherDone = () => {
       completedCount += 1;
       if (completedCount >= participants.length) {
+        this.flushPendingActionBanter();
         this.time.delayedCall(340, onDone);
       }
     };
@@ -7968,6 +8089,7 @@ export class BattleScene extends Phaser.Scene {
       this.logText = pemTransformed
         ? `★ Pemberton raises an Empowered Crimson House Banner—restoring +${healAmt} HP, +${resBoost} WP/SP, and Echo Veil across all six allies!`
         : `★ Pemberton raises the House Llew Banner—restoring +${healAmt} HP and +${resBoost} WP/SP across all six allies!`;
+      this.showTalkBubble('pemberton', this.logText);
       this.emitSnapshot();
       finish();
       return;
@@ -7982,6 +8104,12 @@ export class BattleScene extends Phaser.Scene {
       this.finalPembertonResolve = 0;
       this.turn = 'busy';
       const pemTransformed = this.veiledTransformActive.pemberton;
+      this.queueActionBanter(
+        'pemberton',
+        pemTransformed
+          ? '"Crimson steel unleashed—Tempest Flurry!"'
+          : '"Witness House Llew\'s finest—Tempest Flurry!"'
+      );
       audioManager.playPembertonResolveSurge();
       this.cameras.main.flash(260, 255, 110, 130);
       this.cameras.main.shake(300, 0.012);
@@ -8044,6 +8172,7 @@ export class BattleScene extends Phaser.Scene {
                       sp.setScale(lockedScale);
                       this.restorePembertonIdle(sp, !pemTransformed);
                     }
+                    this.flushPendingActionBanter();
                     finish();
                   },
                 });
@@ -8408,15 +8537,18 @@ export class BattleScene extends Phaser.Scene {
       this.pendingMergedItemTarget = target ?? null;
       this.handleFinalPembertonCommand(cmd);
       this.pendingMergedItemTarget = null;
+      if (this.turn !== 'pemberton') this.clearReadyTalkBubble();
       return;
     }
     if (this.turn === 'orion' || this.turn === 'hawke') {
+      const prevTurn = this.turn;
       audioManager.unlock();
       this.cancelIdleLogPrompt();
       this.damageLogText = '';
       this.pendingMergedItemTarget = target ?? null;
       this.handleMergedBrotherCommand(this.turn, cmd);
       this.pendingMergedItemTarget = null;
+      if (this.turn !== prevTurn) this.clearReadyTalkBubble();
       return;
     }
 
@@ -8424,6 +8556,7 @@ export class BattleScene extends Phaser.Scene {
     if (this.turn !== 'brent' && this.turn !== 'path' && this.turn !== 'sullivan') return;
     audioManager.unlock();
     this.cancelIdleLogPrompt();
+    this.clearReadyTalkBubble();
     this.damageLogText = '';
     if (
       this.finalBattleSixParty &&
@@ -9230,17 +9363,544 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private scheduleIdleLogPrompt(promptText: string, expectedTurn: BattleTurn, delayMs = 3800): void {
+  private scheduleIdleLogPrompt(_promptText: string, _expectedTurn: BattleTurn, _delayMs = 3800): void {
     this.cancelIdleLogPrompt();
-    if (this.soloNickReunion) return;
-    this.idleLogTimer = this.time.delayedCall(delayMs, () => {
-      this.idleLogTimer = null;
-      if (this.turn === expectedTurn && this.enemyHp > 0) {
-        this.logText = promptText;
-        this.damageLogText = '';
-        this.emitSnapshot();
+  }
+
+  private extractBanterSpeech(raw: string): string {
+    const cleaned = (raw ?? '').trim();
+    if (!cleaned) return '';
+    // Extract quoted speech if present so bubbles stay punchy and readable
+    const quoteMatch = cleaned.match(/"([^"]{6,})"/);
+    if (quoteMatch && quoteMatch[1]) {
+      return `"${quoteMatch[1].trim()}"`;
+    }
+    // Strip trailing parenthetical combat math like "(Ember Ward: -35% dmg...)"
+    const noStats = cleaned.replace(/\s*\([^)]{14,}\)\s*$/g, '').trim();
+    return noStats || cleaned;
+  }
+
+  private resolveTalkBubbleAnchor(
+    speaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy'
+      | 'enemy_pemberton'
+      | 'enemy_orion'
+      | 'enemy_hawke'
+  ): {
+    key: string;
+    sprite: Phaser.GameObjects.Sprite | null;
+    home: { x: number; y: number };
+    accentColor: number;
+  } | null {
+    if (speaker === 'enemy_pemberton') {
+      return {
+        key: 'enemy_pemberton',
+        sprite: this.enemySprite ?? null,
+        home: this.enemyHome,
+        accentColor: 0xf08c8c,
+      };
+    }
+    if (speaker === 'enemy_orion') {
+      return {
+        key: 'enemy_orion',
+        sprite: this.orionExtraSprite ?? this.enemySprite ?? null,
+        home: this.orionExtraSprite ? this.orionExtraHome : this.enemyHome,
+        accentColor: 0x7ec8ff,
+      };
+    }
+    if (speaker === 'enemy_hawke') {
+      return {
+        key: 'enemy_hawke',
+        sprite: this.hawkeExtraSprite ?? this.enemySprite ?? null,
+        home: this.hawkeExtraSprite ? this.hawkeExtraHome : this.enemyHome,
+        accentColor: 0xf6c96b,
+      };
+    }
+    if (speaker === 'enemy') {
+      return {
+        key: 'enemy',
+        sprite: this.enemySprite ?? null,
+        home: this.enemyHome,
+        accentColor: 0xd496ff,
+      };
+    }
+    if (speaker === 'graham') {
+      return {
+        key: 'graham',
+        sprite: this.starwellBreachGraySprite,
+        home: this.starwellBreachGrayHome,
+        accentColor: 0xb896ff,
+      };
+    }
+    if (gameStore.isLlewPartyActive()) {
+      if (speaker === 'brent' || speaker === 'pemberton') {
+        return { key: 'pemberton', sprite: this.brentSprite, home: this.brentHome, accentColor: 0xf08c8c };
+      }
+      if (speaker === 'path' || speaker === 'orion') {
+        return { key: 'orion', sprite: this.pathSprite, home: this.pathHome, accentColor: 0x7ec8ff };
+      }
+      return { key: 'hawke', sprite: this.sullivanSprite, home: this.sullivanHome, accentColor: 0xf6c96b };
+    }
+    if (gameStore.isHearthguardPartyActive()) {
+      if (speaker === 'brent') {
+        return { key: 'sullivan', sprite: this.brentSprite, home: this.brentHome, accentColor: 0xc8a4ff };
+      }
+      if (speaker === 'path' || speaker === 'pemberton') {
+        return { key: 'pemberton', sprite: this.pathSprite, home: this.pathHome, accentColor: 0xf08c8c };
+      }
+      return { key: 'lady_llew', sprite: this.sullivanSprite, home: this.sullivanHome, accentColor: 0xf6d488 };
+    }
+    if (this.finalBattleSixParty) {
+      if (speaker === 'brent') {
+        return { key: 'brent', sprite: this.brentSprite, home: this.brentHome, accentColor: 0xe85a5a };
+      }
+      if (speaker === 'path') {
+        return { key: 'path', sprite: this.pathSprite, home: this.pathHome, accentColor: 0x74d68c };
+      }
+      if (speaker === 'sullivan') {
+        return { key: 'sullivan', sprite: this.sullivanSprite, home: this.sullivanHome, accentColor: 0xc8a4ff };
+      }
+      if (speaker === 'orion') {
+        return { key: 'orion', sprite: this.mergedOrionSprite, home: this.mergedOrionHome, accentColor: 0x7ec8ff };
+      }
+      if (speaker === 'hawke') {
+        return { key: 'hawke', sprite: this.mergedHawkeSprite, home: this.mergedHawkeHome, accentColor: 0xf6c96b };
+      }
+      if (speaker === 'pemberton') {
+        return { key: 'pemberton', sprite: this.finalPembertonSprite, home: this.finalPembertonHome, accentColor: 0xf08c8c };
+      }
+      if (speaker === 'nick' && this.starwellBreachBattle) {
+        return { key: 'nick', sprite: this.starwellBreachNickSprite, home: this.starwellBreachNickHome, accentColor: 0xffc86b };
+      }
+    }
+    if (this.mergedStoryBattle) {
+      if (speaker === 'brent') {
+        return { key: 'brent', sprite: this.brentSprite, home: this.brentHome, accentColor: 0xe85a5a };
+      }
+      if (speaker === 'path') {
+        return { key: 'path', sprite: this.pathSprite, home: this.pathHome, accentColor: 0x74d68c };
+      }
+      if (speaker === 'orion') {
+        return { key: 'orion', sprite: this.mergedOrionSprite, home: this.mergedOrionHome, accentColor: 0x7ec8ff };
+      }
+      if (speaker === 'hawke') {
+        return { key: 'hawke', sprite: this.mergedHawkeSprite, home: this.mergedHawkeHome, accentColor: 0xf6c96b };
+      }
+    }
+    if (speaker === 'brent') {
+      return { key: 'brent', sprite: this.brentSprite, home: this.brentHome, accentColor: 0xe85a5a };
+    }
+    if (speaker === 'path') {
+      return { key: 'path', sprite: this.pathSprite, home: this.pathHome, accentColor: 0x74d68c };
+    }
+    if (speaker === 'sullivan' || speaker === 'nick') {
+      return {
+        key: gameStore.isNickActiveInParty() ? 'nick' : 'sullivan',
+        sprite: this.sullivanSprite,
+        home: this.sullivanHome,
+        accentColor: gameStore.isNickActiveInParty() ? 0xffc86b : 0xc8a4ff,
+      };
+    }
+    return null;
+  }
+
+  private clearTalkBubble(key: string): void {
+    const existing = this.activeTalkBubbles.get(key);
+    if (!existing) return;
+    if (existing.fadeTimer) {
+      existing.fadeTimer.remove(false);
+    }
+    if (existing.container.active) {
+      existing.container.destroy();
+    }
+    this.activeTalkBubbles.delete(key);
+  }
+
+  private clearReadyTalkBubble(): void {
+    for (const [key, entry] of Array.from(this.activeTalkBubbles.entries())) {
+      if (entry.isReady) {
+        this.clearTalkBubble(key);
+      }
+    }
+  }
+
+  private clearAllTalkBubbles(): void {
+    for (const key of Array.from(this.activeTalkBubbles.keys())) {
+      this.clearTalkBubble(key);
+    }
+  }
+
+  private showTalkBubble(
+    speaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy'
+      | 'enemy_pemberton'
+      | 'enemy_orion'
+      | 'enemy_hawke',
+    rawText: string,
+    opts?: { isReady?: boolean; durationMs?: number; rawLiteral?: boolean }
+  ): void {
+    if (this.exitingBattle || !this.sys || !this.sys.displayList) return;
+    const displayText = opts?.rawLiteral ? rawText.trim() : this.extractBanterSpeech(rawText);
+    if (!displayText) return;
+
+    const anchor = this.resolveTalkBubbleAnchor(speaker);
+    if (!anchor || !anchor.sprite || !anchor.sprite.active || !anchor.sprite.visible || anchor.sprite.alpha <= 0.05) {
+      return;
+    }
+
+    // Never overwrite an active waiting-turn ("ready") bubble with a non-ready bubble
+    const existing = this.activeTalkBubbles.get(anchor.key);
+    if (existing?.isReady && !opts?.isReady) {
+      return;
+    }
+
+    // Replace any existing bubble for this same speaker
+    this.clearTalkBubble(anchor.key);
+
+    const txt = this.add
+      .text(0, 0, displayText, {
+        fontFamily: 'Georgia, serif',
+        fontSize: '13px',
+        color: '#fff8ea',
+        align: 'center',
+        lineSpacing: 2,
+        wordWrap: { width: 215 },
+      })
+      .setOrigin(0.5);
+
+    const padX = 11;
+    const padY = 7;
+    const bw = Math.max(108, Math.min(242, Math.ceil(txt.width) + padX * 2));
+    const bh = Math.max(36, Math.ceil(txt.height) + padY * 2);
+
+    const minY = bh * 0.5 + 24;
+    const maxY = Math.max(minY + 20, this.scale.height - bh * 0.5 - 166);
+    const minX = bw * 0.5 + 14;
+    const maxX = Math.max(minX + 20, this.scale.width - bw * 0.5 - 14);
+
+    const spriteH = Math.max(104, anchor.sprite.displayHeight || 120);
+    const headX = anchor.home.x || anchor.sprite.x;
+    const headY = (anchor.home.y || anchor.sprite.y) - spriteH * 0.92;
+
+    let bx = Phaser.Math.Clamp(headX, minX, maxX);
+    let by = Phaser.Math.Clamp(headY - bh * 0.5 - 14, minY, maxY);
+
+    // Avoid overlapping any other active talk bubbles so multiple bubbles stay readable
+    const padGap = 10;
+    for (let iter = 0; iter < 12; iter++) {
+      let shifted = false;
+      for (const other of this.activeTalkBubbles.values()) {
+        const overlapX = Math.abs(bx - other.x) < (bw + other.w) * 0.5 + padGap;
+        const overlapY = Math.abs(by - other.y) < (bh + other.h) * 0.5 + padGap;
+        if (overlapX && overlapY) {
+          const tryUp = other.y - (other.h + bh) * 0.5 - padGap;
+          if (tryUp >= minY) {
+            by = tryUp;
+          } else {
+            const tryRight = other.x + (other.w + bw) * 0.5 + padGap;
+            const tryLeft = other.x - (other.w + bw) * 0.5 - padGap;
+            const preferLeft = headX < other.x;
+            if (preferLeft && tryLeft >= minX) {
+              bx = tryLeft;
+            } else if (!preferLeft && tryRight <= maxX) {
+              bx = tryRight;
+            } else if (tryLeft >= minX) {
+              bx = tryLeft;
+            } else if (tryRight <= maxX) {
+              bx = tryRight;
+            } else {
+              by = Phaser.Math.Clamp(other.y + (other.h + bh) * 0.5 + padGap, minY, maxY);
+            }
+          }
+          bx = Phaser.Math.Clamp(bx, minX, maxX);
+          by = Phaser.Math.Clamp(by, minY, maxY);
+          shifted = true;
+          break;
+        }
+      }
+      if (!shifted) break;
+    }
+
+    const tailX = Phaser.Math.Clamp(headX - bx, -bw * 0.34, bw * 0.34);
+    const bg = this.add.graphics();
+    bg.fillStyle(0x161224, 0.93);
+    bg.lineStyle(1.8, anchor.accentColor, 0.95);
+    bg.fillRoundedRect(-bw * 0.5, -bh * 0.5, bw, bh, 9);
+    bg.strokeRoundedRect(-bw * 0.5, -bh * 0.5, bw, bh, 9);
+    bg.fillTriangle(tailX - 6, bh * 0.5 - 1, tailX + 6, bh * 0.5 - 1, tailX, bh * 0.5 + 9);
+    bg.lineBetween(tailX - 6, bh * 0.5, tailX, bh * 0.5 + 9);
+    bg.lineBetween(tailX + 6, bh * 0.5, tailX, bh * 0.5 + 9);
+
+    const container = this.add.container(bx, by, [bg, txt]).setDepth(88).setAlpha(0).setScale(0.92);
+    const entry: {
+      key: string;
+      speaker: string;
+      container: Phaser.GameObjects.Container;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      isReady: boolean;
+      fadeTimer?: Phaser.Time.TimerEvent;
+    } = {
+      key: anchor.key,
+      speaker: anchor.key,
+      container,
+      x: bx,
+      y: by,
+      w: bw,
+      h: bh,
+      isReady: Boolean(opts?.isReady),
+    };
+    this.activeTalkBubbles.set(anchor.key, entry);
+
+    this.tweens.add({
+      targets: container,
+      alpha: 1,
+      scale: 1,
+      duration: 180,
+      ease: 'Back.easeOut',
+    });
+
+    if (!opts?.isReady) {
+      const readMs = opts?.durationMs ?? Math.max(4200, Math.min(6800, 2400 + displayText.length * 42));
+      entry.fadeTimer = this.time.delayedCall(readMs, () => {
+        if (!container.active || this.activeTalkBubbles.get(anchor.key) !== entry) return;
+        this.tweens.add({
+          targets: container,
+          alpha: 0,
+          y: by - 8,
+          duration: 340,
+          ease: 'Sine.easeIn',
+          onComplete: () => {
+            if (this.activeTalkBubbles.get(anchor.key) === entry) {
+              this.activeTalkBubbles.delete(anchor.key);
+            }
+            if (container.active) container.destroy();
+          },
+        });
+      });
+    }
+  }
+
+  private queueActionBanter(
+    speaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy',
+    text: string
+  ): void {
+    const speech = this.extractBanterSpeech(text);
+    if (!speech) return;
+    this.pendingActionBanter = [{ speaker, text: speech }];
+  }
+
+  private queueMultiActionBanter(
+    entries: Array<{
+      speaker:
+        | 'brent'
+        | 'path'
+        | 'sullivan'
+        | 'nick'
+        | 'pemberton'
+        | 'orion'
+        | 'hawke'
+        | 'lady_llew'
+        | 'graham'
+        | 'enemy';
+      text: string;
+    }>
+  ): void {
+    this.pendingActionBanter = entries
+      .map((e) => ({ speaker: e.speaker, text: this.extractBanterSpeech(e.text) }))
+      .filter((e) => e.text.length > 0);
+  }
+
+  private flushPendingActionBanter(): void {
+    if (this.pendingActionBanter.length === 0) return;
+    const items = this.pendingActionBanter.slice();
+    this.pendingActionBanter = [];
+    items.forEach((item, idx) => {
+      if (idx === 0) {
+        this.showTalkBubble(item.speaker, item.text, { rawLiteral: true });
+      } else {
+        this.time.delayedCall(idx * 160, () => {
+          this.showTalkBubble(item.speaker, item.text, { rawLiteral: true });
+        });
       }
     });
+  }
+
+  private detectLineSpeaker(
+    line: string,
+    defaultSpeaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy'
+      | 'enemy_pemberton'
+      | 'enemy_orion'
+      | 'enemy_hawke',
+    rivalSide = false
+  ):
+    | 'brent'
+    | 'path'
+    | 'sullivan'
+    | 'nick'
+    | 'pemberton'
+    | 'orion'
+    | 'hawke'
+    | 'lady_llew'
+    | 'graham'
+    | 'enemy'
+    | 'enemy_pemberton'
+    | 'enemy_orion'
+    | 'enemy_hawke' {
+    const trimmed = line.trim();
+    if (rivalSide) {
+      const rivalCandidates: Array<{
+        speaker: 'enemy_pemberton' | 'enemy_orion' | 'enemy_hawke';
+        regex: RegExp;
+      }> = [
+        { speaker: 'enemy_pemberton', regex: /\b(Pemberton|Pem)\b/ },
+        { speaker: 'enemy_orion', regex: /\bOrion\b/ },
+        { speaker: 'enemy_hawke', regex: /\bHawke\b/ },
+      ];
+      let best: { speaker: 'enemy_pemberton' | 'enemy_orion' | 'enemy_hawke'; idx: number } | null = null;
+      for (const c of rivalCandidates) {
+        const m = trimmed.match(c.regex);
+        if (m && typeof m.index === 'number' && (!best || m.index < best.idx)) {
+          best = { speaker: c.speaker, idx: m.index };
+        }
+      }
+      return best ? best.speaker : defaultSpeaker;
+    }
+
+    const candidates: Array<{
+      speaker: 'brent' | 'path' | 'sullivan' | 'nick' | 'pemberton' | 'orion' | 'hawke' | 'lady_llew' | 'graham';
+      regex: RegExp;
+    }> = [
+      { speaker: 'pemberton', regex: /\b(Pemberton|Pem)\b/ },
+      { speaker: 'orion', regex: /\bOrion\b/ },
+      { speaker: 'hawke', regex: /\bHawke\b/ },
+      { speaker: 'lady_llew', regex: /\bLady Llew\b/ },
+      { speaker: 'nick', regex: /\bNick\b/ },
+      { speaker: 'sullivan', regex: /\bSullivan\b/ },
+      { speaker: 'brent', regex: /\b(Brent|Branwen|Cutlass)\b/ },
+      { speaker: 'path', regex: /\bPath\b/ },
+      { speaker: 'graham', regex: /\bGraham\b/ },
+    ];
+    let best: {
+      speaker: 'brent' | 'path' | 'sullivan' | 'nick' | 'pemberton' | 'orion' | 'hawke' | 'lady_llew' | 'graham';
+      idx: number;
+    } | null = null;
+    for (const c of candidates) {
+      const m = trimmed.match(c.regex);
+      if (m && typeof m.index === 'number' && this.resolveTalkBubbleAnchor(c.speaker)?.sprite?.visible) {
+        if (!best || m.index < best.idx) {
+          best = { speaker: c.speaker, idx: m.index };
+        }
+      }
+    }
+    return best ? best.speaker : defaultSpeaker;
+  }
+
+  private showMultiSpeakerBanter(
+    rawText: string,
+    defaultSpeaker:
+      | 'brent'
+      | 'path'
+      | 'sullivan'
+      | 'nick'
+      | 'pemberton'
+      | 'orion'
+      | 'hawke'
+      | 'lady_llew'
+      | 'graham'
+      | 'enemy'
+      | 'enemy_pemberton'
+      | 'enemy_orion'
+      | 'enemy_hawke',
+    opts?: { rivalSide?: boolean; staggerMs?: number; onlyQuoted?: boolean }
+  ): void {
+    if (!this.scene.isActive('BattleScene') || this.exitingBattle) return;
+    const lines = (rawText ?? '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => l.length > 0 && !l.startsWith('★') && !l.startsWith('⚙'));
+    if (lines.length === 0) return;
+
+    const stagger = opts?.staggerMs ?? 200;
+    const entries: Array<{
+      speaker: typeof defaultSpeaker;
+      text: string;
+    }> = [];
+    for (const line of lines) {
+      if (opts?.onlyQuoted && !/"([^"]{6,})"/.test(line)) {
+        continue;
+      }
+      const speaker = this.detectLineSpeaker(line, defaultSpeaker, Boolean(opts?.rivalSide));
+      const speech = this.extractBanterSpeech(line);
+      if (speech) {
+        entries.push({ speaker, text: speech });
+      }
+    }
+    entries.forEach((entry, idx) => {
+      if (idx === 0) {
+        this.showTalkBubble(entry.speaker, entry.text, { rawLiteral: true });
+      } else {
+        this.time.delayedCall(idx * stagger, () => {
+          this.showTalkBubble(entry.speaker, entry.text, { rawLiteral: true });
+        });
+      }
+    });
+  }
+
+  private showOpeningBanterBubbles(): void {
+    if (!this.scene.isActive('BattleScene') || this.exitingBattle) return;
+    const raw = (this.logText ?? '').trim();
+    if (!raw) return;
+    const fallbackSpeaker = gameStore.isLlewPartyActive()
+      ? 'pemberton'
+      : gameStore.isHearthguardPartyActive()
+        ? 'sullivan'
+        : gameStore.isPembertonAbsent()
+          ? 'orion'
+          : gameStore.isNickActiveInParty() && this.soloNickReunion
+            ? 'nick'
+            : 'brent';
+    this.showMultiSpeakerBanter(raw, fallbackSpeaker, { onlyQuoted: true });
   }
 
   private getThirdHeroName(): string {
@@ -9609,6 +10269,7 @@ export class BattleScene extends Phaser.Scene {
             this.turn = 'pemberton';
             this.logText = phaseMsg ? `${phaseMsg}` : pemPrompt;
             this.emitSnapshot();
+            this.showTalkBubble('pemberton', pemPrompt, { isReady: true });
             this.scheduleIdleLogPrompt(pemPrompt, 'pemberton', idleDelayMs);
           });
           return;
@@ -9616,6 +10277,7 @@ export class BattleScene extends Phaser.Scene {
         this.turn = 'pemberton';
         this.logText = phaseMsg ? `${phaseMsg}` : pemPrompt;
         this.emitSnapshot();
+        this.showTalkBubble('pemberton', pemPrompt, { isReady: true });
         this.scheduleIdleLogPrompt(pemPrompt, 'pemberton', idleDelayMs);
         return;
       }
@@ -9693,6 +10355,7 @@ export class BattleScene extends Phaser.Scene {
           this.logText = prompt;
         }
         this.emitSnapshot();
+        this.showTalkBubble(next.id, prompt, { isReady: true });
         this.scheduleIdleLogPrompt(prompt, next.id, idleDelayMs);
         return;
       }
@@ -9754,6 +10417,7 @@ export class BattleScene extends Phaser.Scene {
         this.logText = prompt;
       }
       this.emitSnapshot();
+      this.showTalkBubble(next.id, prompt, { isReady: true });
       this.scheduleIdleLogPrompt(prompt, next.id, idleDelayMs);
       return;
     }
@@ -9824,6 +10488,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private advanceAfterHeroAction(actor: 'brent' | 'path' | 'sullivan' | 'pemberton'): void {
+    this.clearReadyTalkBubble();
+    this.flushPendingActionBanter();
     if (actor !== 'pemberton' && this.heroStaggeredTurns[actor] > 0) {
       this.heroStaggeredTurns[actor] = 0;
     }
@@ -11059,6 +11725,7 @@ export class BattleScene extends Phaser.Scene {
     const hasBoomstick = this.isBrentUsingBoomstick();
 
     this.logText = getBrentActionLine(isSilverLunge ? 'lunge' : 'strike', s.level);
+    this.queueActionBanter('brent', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -11094,6 +11761,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnPopup(targetHome.x, targetHome.y - 140, 'MISS!', '#d6dce8');
         this.damageLogText = `MISS! Brent's ${isSilverLunge ? lungeSpec.shortTitle : 'rapier thrust'} misses ${targetName}!`;
         this.logText = getMissReactionLine('brent', s.level);
+        this.queueActionBanter('brent', this.logText);
         this.emitSnapshot();
         return;
       }
@@ -11143,6 +11811,7 @@ export class BattleScene extends Phaser.Scene {
         duration: 240,
         ease: 'Quad.easeInOut',
         onComplete: () => {
+          this.flushPendingActionBanter();
           this.time.delayedCall(1050, () => this.advanceAfterHeroAction('brent'));
         },
       });
@@ -11162,6 +11831,7 @@ export class BattleScene extends Phaser.Scene {
     const isMulti = this.enemies.length > 1;
 
     this.logText = 'Brent blurs forward in a crimson vortex: "Try keeping up with Scarlet Tempest!"';
+    this.queueActionBanter('brent', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -11244,6 +11914,7 @@ export class BattleScene extends Phaser.Scene {
         duration: 240,
         ease: 'Quad.easeInOut',
         onComplete: () => {
+          this.flushPendingActionBanter();
           this.time.delayedCall(980, () => this.advanceAfterHeroAction('brent'));
         },
       });
@@ -11388,6 +12059,7 @@ export class BattleScene extends Phaser.Scene {
       this.logText = `${getBrentActionLine('ward', gameStore.stats.level)} (Ember Ward: -35% foe dmg & 45%+Lv ember reflect for 3t)`;
       this.spawnPopup(this.brentHome.x, this.brentHome.y - 150, 'EMBER WARD', '#ffd28a');
     }
+    this.showTalkBubble('brent', this.logText);
 
     if (this.enemyKind === 'ser_hadrian' && this.hadrianShieldStance) {
       this.hadrianShieldStance = false;
@@ -11564,9 +12236,10 @@ export class BattleScene extends Phaser.Scene {
 
     this.logText = isNaturalSpell
       ? spellId === 'holy_smite'
-        ? 'Path sweeps his oak staff—snapping hedge-thorns and wild gale erupt beneath the enemy!'
-        : 'Path channels the living earth—emerald roots and starlit wind surge toward the foe!'
+        ? 'Path sweeps his oak staff: "Hedge-thorns and wild gale—answer my call!"'
+        : 'Path channels the living earth: "Living earth and starlit wind, bind them fast!"'
       : getPathActionLine('holy', c.level);
+    this.queueActionBanter('path', this.logText);
     this.emitSnapshot();
 
     this.flashSprite(this.pathSprite, isNaturalSpell ? 0xa8f5c2 : 0xfff4c2);
@@ -11718,6 +12391,7 @@ export class BattleScene extends Phaser.Scene {
 
     this.logText =
       'Path raises his oak staff high as the sky deepens to twilight indigo: "Tide and starlight, answer my call—ASTRAL CATACLYSM!"';
+    this.queueActionBanter('path', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -11966,6 +12640,7 @@ export class BattleScene extends Phaser.Scene {
     const barrierPct = 28 + (rank - 1) * 2;
 
     this.logText = 'Path raises his staff toward Wyndham\'s light: "Let dawn break—Radiant Aegis!"';
+    this.queueActionBanter('path', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -12285,6 +12960,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.flash(240, 255, 224, 152);
     this.playResolveSurgeIntro('brent', '★ GOLDEN WARD FLURRY!', 0xff9a52, '#ffe078', 0x2b1210, 1500);
     this.logText = getBrentActionLine('resolve_surge', s.level);
+    this.queueActionBanter('brent', this.logText);
     this.emitSnapshot();
 
     // Dash into combat stance during the surge banner intro
@@ -12453,6 +13129,7 @@ export class BattleScene extends Phaser.Scene {
         duration: 260,
         ease: 'Quad.easeInOut',
         onComplete: () => {
+          this.flushPendingActionBanter();
           this.time.delayedCall(2000, () => this.advanceAfterHeroAction('brent'));
         },
       });
@@ -12476,6 +13153,7 @@ export class BattleScene extends Phaser.Scene {
     audioManager.playSfx('heal');
     this.playResolveSurgeIntro('path', '★ SANCTUARY OF DAWN!', 0x9cf0b4, '#d8ffba', 0x16261e, 1500);
     this.logText = getPathActionLine('resolve_surge', c.level);
+    this.queueActionBanter('path', this.logText);
     this.emitSnapshot();
 
     this.time.delayedCall(1350, () => {
@@ -12630,6 +13308,7 @@ export class BattleScene extends Phaser.Scene {
     this.cameras.main.flash(260, 178, 200, 255);
     this.playResolveSurgeIntro('sullivan', '★ ECLIPSE OF ECHOES!', 0x9cb8ff, '#dce8ff', 0x10162b, 1500);
     this.logText = getSullivanActionLine('resolve_surge', sul.level);
+    this.queueActionBanter('sullivan', this.logText);
     this.emitSnapshot();
 
     const ex = this.enemyHome.x;
@@ -12745,6 +13424,10 @@ export class BattleScene extends Phaser.Scene {
     this.stepSullivanForward(280);
     // Play Nick's spell-casting animation while drawing from the Fatespun deck
     this.playSullivanCastAnim('magic');
+    this.queueActionBanter(
+      'nick',
+      '"Let\'s see what Fortune\'s deck deals \'em—turn the Wheel!"'
+    );
 
     const sul = gameStore.sullivan;
     const s = gameStore.stats;
@@ -13072,6 +13755,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnPopup(cardX, cardY - 12, 'GUILT BREAKS THE WHEEL!', '#c8b8ff', 1350, 95);
         this.damageLogText = 'Guilt breaks the Fatespun Wheel—Nick\'s Resolve Surge shatters before it can land!';
         this.logText = 'Nick lowers his shaking hand: "Guilt won\'t even let the Wheel turn..."';
+        this.queueActionBanter('nick', this.logText);
         this.emitSnapshot();
         return;
       }
@@ -13308,6 +13992,7 @@ export class BattleScene extends Phaser.Scene {
         ? getPathActionLine('oakbreaker_protect', c.level)
         : getPathActionLine('oakbreaker', c.level)
       : getPathActionLine('staff', c.level);
+    this.queueActionBanter('path', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -13370,6 +14055,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnPopup(targetHome.x, targetHome.y - 140, 'MISS!', '#d6dce8');
         this.damageLogText = `MISS! Path's ${triggeredPower ? 'Oakbreaker slam' : 'oak staff swing'} misses ${targetName}!`;
         this.logText = getMissReactionLine('path', c.level);
+        this.queueActionBanter('path', this.logText);
         this.emitSnapshot();
         return;
       }
@@ -13418,6 +14104,7 @@ export class BattleScene extends Phaser.Scene {
         onComplete: () => {
           this.pathSprite.setDepth(12);
           this.pathShadow.setDepth(5);
+          this.flushPendingActionBanter();
           this.time.delayedCall(1550, () => this.advanceAfterHeroAction('path'));
         },
       });
@@ -13571,6 +14258,7 @@ export class BattleScene extends Phaser.Scene {
     }
 
     this.gainResolve('path', 22);
+    this.showTalkBubble('path', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(2400, () => this.advanceAfterHeroAction('path'));
   }
@@ -13663,6 +14351,7 @@ export class BattleScene extends Phaser.Scene {
     );
 
     this.logText = `Path raises a Soothing Aura (-30% foe dmg for ${this.calmTurns} turns${hasTidalMending ? ', +8 party WP' : ''})! ${getPathActionLine('soothe', c.level)}`;
+    this.showTalkBubble('path', this.logText);
     this.emitSnapshot();
     this.time.delayedCall(2400, () => this.advanceAfterHeroAction('path'));
   }
@@ -14455,18 +15144,18 @@ export class BattleScene extends Phaser.Scene {
         for (const u of this.getLivingEnemies()) {
           const effRaw = u.isMemoryWisp && isPart2Vigil ? Math.round(rawDmg * 0.85) : rawDmg;
           const dmg = Math.max(18, Math.round(effRaw - u.def * 0.34 + Phaser.Math.Between(-3, 5)));
-          const actual = this.dealDamageToEnemy(dmg, u.index);
+          const actual = this.dealDamageToEnemy(dmg, u.index, false, true);
           this.flashSprite(u.sprite, tint);
           this.spawnPopup(u.home.x, u.home.y - 120, `-${actual}`, hex);
         }
       } else if (targetUnit) {
         const dmg = Math.max(20, Math.round(rawDmg - targetUnit.def * 0.34 + Phaser.Math.Between(-3, 5)));
-        const actual = this.dealDamageToEnemy(dmg, targetUnit.index);
+        const actual = this.dealDamageToEnemy(dmg, targetUnit.index, false, aoe);
         this.flashSprite(targetUnit.sprite, tint);
         this.spawnPopup(targetUnit.home.x, targetUnit.home.y - 120, `-${actual}`, hex);
       } else {
         const dmg = Math.max(20, Math.round(rawDmg - this.enemyDef * 0.34 + Phaser.Math.Between(-3, 5)));
-        const actual = this.dealDamageToEnemy(dmg);
+        const actual = this.dealDamageToEnemy(dmg, undefined, false, aoe);
         this.flashSprite(eSprite, tint);
         this.spawnPopup(eHome.x, eHome.y - 120, `-${actual}`, hex);
       }
@@ -14510,7 +15199,13 @@ export class BattleScene extends Phaser.Scene {
           this.time.delayedCall(340, () => {
             if (!this.scene.isActive('BattleScene')) return;
             this.tweens.add({ targets: sulSp, x: sulHome.x, duration: 240, ease: 'Quad.easeInOut' });
-            this.tweens.add({ targets: this.brentShadow, x: sulHome.x, duration: 240, ease: 'Quad.easeInOut' });
+            this.tweens.add({
+              targets: this.brentShadow,
+              x: sulHome.x,
+              duration: 240,
+              ease: 'Quad.easeInOut',
+              onComplete: () => this.flushPendingActionBanter(),
+            });
             finish();
           });
         });
@@ -14531,6 +15226,10 @@ export class BattleScene extends Phaser.Scene {
           const interruptNote = this.tryInterruptBossWindUp('Sullivan');
           this.spawnPopup(sulHome.x, sulHome.y - 150, '★ ECLIPSE OF A THOUSAND ECHOES!', '#d2dcff');
           this.logText = `★ RESOLVE SURGE: Eclipse of a Thousand Echoes! Sullivan unleashes a blinding tide of indigo twilight across every foe, inflicting Drained and raising Echo Veil!${interruptNote}`;
+          this.queueActionBanter(
+            'brent',
+            '"Stand back—let the Eclipse of a Thousand Echoes sweep them away!"'
+          );
         });
         return;
       }
@@ -14562,6 +15261,7 @@ export class BattleScene extends Phaser.Scene {
             if (l.hp > 0) this.spawnPopup(this.sullivanHome.x, this.sullivanHome.y - 140, 'ECHO VEIL', '#b6ccff');
           }
           this.logText = getHearthguardBattleLine('sullivan', 'support');
+          this.queueActionBanter('brent', this.logText);
         });
         return;
       }
@@ -14601,6 +15301,7 @@ export class BattleScene extends Phaser.Scene {
           }
           audioManager.playSfx('heal');
           this.logText = getHearthguardBattleLine('sullivan', 'support');
+          this.queueActionBanter('brent', this.logText);
         });
         return;
       }
@@ -14625,6 +15326,7 @@ export class BattleScene extends Phaser.Scene {
           }
           audioManager.playSfx('heal');
           this.logText = 'Sullivan weaves swift twilight Vigor into the Hearthguard—Pemberton surges with Haste (2t)!';
+          this.queueActionBanter('brent', '"Steady your step—let swift starlight carry you!"');
         });
         return;
       }
@@ -14639,6 +15341,7 @@ export class BattleScene extends Phaser.Scene {
           this.logText = sulTransformed
             ? 'Sullivan unleashes an unbound Veiled Remnant Spectral Resonance across the battlefield!'
             : 'Sullivan raises one silver-threaded sleeve—an ancient Spectral Resonance sweeps every foe!';
+          this.queueActionBanter('brent', '"Hear the First Vigil\'s echo—Spectral Resonance!"');
         });
         return;
       }
@@ -14646,6 +15349,7 @@ export class BattleScene extends Phaser.Scene {
         if (s.mp < 18) return;
         s.mp = Math.max(0, s.mp - 18);
         audioManager.playSullivanResolveSurge('charge');
+        this.queueActionBanter('brent', '"Let the skyscape break—Starfall Cascade!"');
         const w = this.scale.width || 1280;
         const h = this.scale.height || 720;
         const skyVeil = this.add
@@ -14950,6 +15654,7 @@ export class BattleScene extends Phaser.Scene {
           '#ffb2bc'
         );
         this.logText = `Pemberton rallies ${tName} with ${moraleSpec.shortTitle}, restoring +${healAmt} HP, +${wpBoost} WP, and +${spBoost} SP!`;
+        this.showTalkBubble('pemberton', this.logText);
         finish();
         return;
       }
@@ -14987,6 +15692,7 @@ export class BattleScene extends Phaser.Scene {
         audioManager.playSfx('heal');
         playPemRallyAnimNoResize();
         this.logText = getHearthguardBattleLine('pemberton', 'support');
+        this.showTalkBubble('pemberton', this.logText);
         finish();
         return;
       }
@@ -15098,9 +15804,16 @@ export class BattleScene extends Phaser.Scene {
             const interruptNote = this.tryInterruptBossWindUp('Pemberton');
             this.spawnPopup(pemHome.x, pemHome.y - 150, '★ TEMPEST FLURRY!', '#ff9eb0');
             this.logText = `★ RESOLVE SURGE: Tempest Flurry! Pemberton unleashes a blinding twin-rapier barrage, carving straight through enemy defenses!${interruptNote}`;
+            this.queueActionBanter(
+              'pemberton',
+              pemTransformed
+                ? '"Crimson steel unleashed—Tempest Flurry!"'
+                : '"Precision and velocity—Tempest Flurry!"'
+            );
           } else {
             this.gainResolve('path', isSkill ? 22 : 15);
             this.logText = getHearthguardBattleLine('pemberton', isSkill ? 'skill' : 'attack');
+            this.queueActionBanter('pemberton', this.logText);
           }
           this.time.delayedCall(340, () => {
             this.tweens.add({
@@ -15121,6 +15834,7 @@ export class BattleScene extends Phaser.Scene {
                   pemSp.setScale(lockedScale);
                   this.restorePembertonIdle(pemSp, true);
                 }
+                this.flushPendingActionBanter();
                 finish();
               },
             });
@@ -15195,6 +15909,7 @@ export class BattleScene extends Phaser.Scene {
         const interruptNote = this.tryInterruptBossWindUp('Lady Elenora');
         this.spawnPopup(ladyHome.x, ladyHome.y - 150, '★ SOVEREIGN CROSSFIRE!', '#ffeaa8');
         this.logText = `★ RESOLVE SURGE: Sovereign Crossfire! Lady Elenora unleashes a dazzling six-shot dual-pistol fusillade across every foe!${interruptNote}`;
+        this.showTalkBubble('lady_llew', '"Six shots, zero hesitation—Sovereign Crossfire!"');
         finish();
         return;
       }
@@ -15207,6 +15922,7 @@ export class BattleScene extends Phaser.Scene {
       dealToTarget(raw, 0xffe090, '#ffe8a4', isVolley);
       this.gainResolve('sullivan', isVolley ? 22 : 16);
       this.logText = getHearthguardBattleLine('lady_llew', isVolley ? 'skill' : 'attack');
+      this.showTalkBubble('lady_llew', this.logText);
       finish();
     });
   }
@@ -15486,6 +16202,7 @@ export class BattleScene extends Phaser.Scene {
       ease: 'Quad.easeInOut',
       onComplete: () => {
         this.setSullivanDepths(false);
+        this.flushPendingActionBanter();
         onComplete?.();
       },
     });
@@ -15778,6 +16495,7 @@ export class BattleScene extends Phaser.Scene {
               : 'keeping Sullivan\'s spirit full';
         this.logText = `Memory Drain deals ${actualDmg} mystic dmg! ${targetName} is Drained (-${drainPct} ATK for ${drainTurns}t), ${restoreText}. ${getSullivanActionLine('memory_drain', sul.level)}`;
       }
+      this.queueActionBanter('sullivan', this.logText);
       this.emitSnapshot();
     });
 
@@ -15936,6 +16654,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnPopup(this.enemyHome.x, this.enemyHome.y - 135, `-${actualDmg}`, '#b9d4ff');
         this.logText = `Echo Veil deals ${actualDmg} dmg & shrouds the party (-${veilPct} foe dmg for ${veilTurns}t)! ${getSullivanActionLine('echo_veil', sul.level)}`;
       }
+      this.queueActionBanter('sullivan', this.logText);
       this.emitSnapshot();
     });
 
@@ -15956,6 +16675,7 @@ export class BattleScene extends Phaser.Scene {
     audioManager.playSfx('ward');
     this.logText =
       '★ STARFALL CASCADE! Sullivan lifts his hand—and the skyscape tears open into a luminous rain of falling stars!';
+    this.queueActionBanter('sullivan', '"Witness the heavens answer—Starfall Cascade!"');
     this.emitSnapshot();
 
     const w = this.scale.width;
@@ -16152,6 +16872,7 @@ export class BattleScene extends Phaser.Scene {
         this.spawnPopup(tHome.x, tHome.y - 140, 'MISS!', '#d6dce8');
         this.damageLogText = `MISS! Sullivan's Spectral Resonance misses!`;
         this.logText = getMissReactionLine('sullivan', sul.level);
+        this.queueActionBanter('sullivan', this.logText);
         this.emitSnapshot();
         return;
       }
@@ -16180,6 +16901,7 @@ export class BattleScene extends Phaser.Scene {
         this.damageLogText = `Spectral Resonance pierces for ${actualDmg} dmg!`;
       }
       this.logText = getSullivanActionLine('resonance', sul.level);
+      this.queueActionBanter('sullivan', this.logText);
       this.applyRivalHitReaction(hpBefore, veiledCrit || this.sullivanVeiled);
       this.emitSnapshot();
     });
@@ -18010,6 +18732,7 @@ export class BattleScene extends Phaser.Scene {
     audioManager.playSullivanMagic('echo_veil');
     this.logText =
       'Sullivan lifts both hands as radiant starlight cascades over all six allies: "Draw upon the Vigil\'s light—stand unbroken!"';
+    this.queueActionBanter('sullivan', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -18058,6 +18781,7 @@ export class BattleScene extends Phaser.Scene {
     audioManager.playSullivanResolveSurge('charge');
     this.logText =
       'Sullivan calls down Twilight Convergence—twin pillars of indigo and gold starlight tear through the skyscape!';
+    this.queueActionBanter('sullivan', '"Indigo and gold—Twilight Convergence!"');
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -18146,6 +18870,7 @@ export class BattleScene extends Phaser.Scene {
 
     audioManager.playSullivanMagic('echo_veil');
     this.logText = `Sullivan weaves a thread of starlight toward ${recipientName}: "Draw on my echo, ${recipientName}—let your light endure."`;
+    this.showTalkBubble('sullivan', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -18333,6 +19058,7 @@ export class BattleScene extends Phaser.Scene {
 
     audioManager.playSullivanMagic('echo_veil');
     this.logText = `Sullivan sends a warm ripple of twilight vigor toward ${recipientName}: "Steady your footing, ${recipientName}—your strength is needed."`;
+    this.showTalkBubble('sullivan', this.logText);
     this.damageLogText = '';
     this.emitSnapshot();
 
@@ -18519,6 +19245,13 @@ export class BattleScene extends Phaser.Scene {
     });
     if (line) {
       this.logText = line;
+      const rivalDefault =
+        this.enemyKind === 'orion'
+          ? 'enemy_orion'
+          : this.enemyKind === 'hawke'
+            ? 'enemy_hawke'
+            : 'enemy_pemberton';
+      this.showMultiSpeakerBanter(line, rivalDefault, { rivalSide: true });
     }
   }
 
@@ -20932,6 +21665,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private startEnemyTurn(forceBossTurn = false): void {
+    this.clearReadyTalkBubble();
     if (this.enemies.length > 1 && !forceBossTurn) {
       this.enemyTurnCount += 1;
       this.enemyTurnQueue = this.getLivingEnemies().map((e) => e.index);
@@ -21360,6 +22094,15 @@ export class BattleScene extends Phaser.Scene {
                 ? `The Alpha Wolf lets out a chilling howl—${moveName} surges toward ${targetName}!`
                 : `${attackerName} aims ${moveName} at ${targetName}!`;
     this.damageLogText = '';
+    if (actingBrother) {
+      const rivalDefault =
+        actingBrother === 'orion'
+          ? 'enemy_orion'
+          : actingBrother === 'hawke'
+            ? 'enemy_hawke'
+            : 'enemy_pemberton';
+      this.showMultiSpeakerBanter(this.logText, rivalDefault, { rivalSide: true });
+    }
     this.emitSnapshot();
 
     const triggerBossAttackVfx = () => {
@@ -22854,6 +23597,7 @@ export class BattleScene extends Phaser.Scene {
                   },
                 });
         if (reactionLine) {
+          this.showMultiSpeakerBanter(reactionLine, targetKey);
           if (actingBrother) {
             this.logText = reactionLine;
           } else {
@@ -23860,6 +24604,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private handleVictory(): void {
+    this.clearReadyTalkBubble();
+    this.flushPendingActionBanter();
     if (this.starwellBreachBattle && !this.starwellBreachMorwenSaved) {
       this.actingEnemyIndex = null;
       this.pendingBossPhaseMessage = null;
@@ -24070,6 +24816,7 @@ export class BattleScene extends Phaser.Scene {
       this.enemyKind === 'llew_trio'
     ) {
       summary = RIVAL_VICTORY_BANTER[this.enemyKind];
+      this.showMultiSpeakerBanter(summary, gameStore.isNickActiveInParty() ? 'nick' : 'brent');
     } else {
       const nickActive = gameStore.isNickActiveInParty();
       const resolution = nickActive
@@ -24089,6 +24836,14 @@ export class BattleScene extends Phaser.Scene {
             sullivanInBattle: this.sullivanInBattle && !nickActive,
           });
       summary = `${this.enemyTemplate.name} dissolves into the twilight mist!\n\n${resolution}`;
+      const victorySpeaker = nickActive
+        ? 'nick'
+        : gameStore.isLlewPartyActive()
+          ? 'pemberton'
+          : gameStore.isHearthguardPartyActive()
+            ? 'sullivan'
+            : 'brent';
+      this.showMultiSpeakerBanter(resolution, victorySpeaker);
     }
 
     const isLlewVictory = gameStore.isLlewPartyActive();
@@ -24450,6 +25205,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private handleDefeat(): void {
+    this.clearAllTalkBubbles();
+    this.pendingActionBanter = [];
     this.turn = 'defeat';
     if (this.arenaChallenge) {
       const ch = this.arenaChallenge;
@@ -25926,6 +26683,8 @@ export class BattleScene extends Phaser.Scene {
     this.finalBattleAddExtraHomes = [];
     this.finalBattleAddBubble = null;
     this.finalBattleLastBubbleLine = '';
+    this.activeTalkBubbles.clear();
+    this.pendingActionBanter = [];
 
     const specKey: 'brent' | 'path' | 'pemberton' | 'sullivan' = chosen === 'llew_trio' ? 'pemberton' : chosen;
     const spec = this.getFinalBattleEclipsedSpec(specKey);
